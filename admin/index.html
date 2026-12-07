@@ -1,0 +1,1292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Solo Editor</title>
+<meta name="theme-color" content="#0a0a0b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Solo Editor">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0a0a0b; --ink-2:#121214; --ink-3:#1a1a1d; --ink-4:#26262a;
+  --line:rgba(244,238,226,.10); --line-2:rgba(244,238,226,.2);
+  --cream:#f4eee2; --dim:#b3ada1; --faint:#7d786f;
+  --red:#d3262e; --red-hi:#ef3a42; --gold:#d9a84e; --green:#4cc38a;
+  --sans:"Manrope", system-ui, -apple-system, sans-serif; --display:"Anton", Impact, sans-serif;
+  --ease:cubic-bezier(.22,.8,.24,1);
+  --tabs:64px; --pub:76px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;overflow-x:hidden;overflow-x:clip}
+body{background:var(--ink);color:var(--cream);font:500 16px/1.5 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden;overflow-x:clip;overscroll-behavior-x:none;
+  padding-bottom:calc(var(--tabs) + var(--pub) + env(safe-area-inset-bottom) + 20px);min-height:100svh}
+button,input,textarea,select{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+svg{display:block}
+[hidden]{display:none!important}
+
+/* top bar */
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:rgba(10,10,11,.97);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font:400 20px/1 var(--display);letter-spacing:.04em;text-transform:uppercase;min-width:0;white-space:nowrap}
+.brand img{width:34px;height:34px;border-radius:9px;flex:none}
+.brand small{display:block;font:700 10px/1 var(--sans);letter-spacing:.22em;color:var(--dim);margin-top:4px}
+.top-btns{display:flex;gap:8px;flex:none}
+.pill{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:0 14px;border-radius:999px;border:1px solid var(--line-2);font-size:14px;font-weight:800}
+.pill svg{width:16px;height:16px}
+.pill.hot{background:var(--cream);color:var(--ink);border-color:var(--cream)}
+
+main{max-width:680px;margin:0 auto;padding:18px 16px 0}
+.pane{animation:fade .35s var(--ease)}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+h1{font:400 34px/1 var(--display);text-transform:uppercase;letter-spacing:.02em}
+.sub{color:var(--dim);font-size:15px;margin:6px 0 18px}
+
+/* cards + fields */
+.card{background:var(--ink-2);border:1px solid var(--line);border-radius:20px;padding:18px 16px;margin-bottom:14px}
+.card h2{font:800 17px/1.3 var(--sans);display:flex;align-items:center;justify-content:space-between;gap:10px}
+.card h2 small{font-weight:600;font-size:13px;color:var(--faint)}
+.card .hint{color:var(--dim);font-size:14px;margin-top:4px}
+details.card{padding:0}
+details.card>summary{list-style:none;cursor:pointer;padding:18px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;font:800 17px/1.3 var(--sans)}
+details.card>summary::-webkit-details-marker{display:none}
+details.card>summary::after{content:"";width:10px;height:10px;border-right:2.5px solid var(--dim);border-bottom:2.5px solid var(--dim);transform:rotate(45deg);transition:transform .3s var(--ease);margin-right:4px;flex:none}
+details.card[open]>summary::after{transform:rotate(-135deg)}
+details.card>summary small{display:block;font-weight:600;font-size:13px;color:var(--faint);margin-top:2px}
+details.card>.body{padding:0 16px 18px;margin-top:-6px}
+label.f{display:block;margin-top:14px}
+label.f>span{display:block;font-size:13px;font-weight:700;color:var(--dim);margin-bottom:6px;letter-spacing:.02em}
+input[type=text],input[type=tel],input[type=url],input[type=password],input[type=time],textarea{
+  width:100%;min-height:50px;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line-2);background:var(--ink-3);
+  font-size:16px;font-weight:600;outline:none;transition:border-color .2s,background .2s}
+textarea{min-height:90px;resize:vertical;line-height:1.5;font-weight:500}
+input:focus,textarea:focus{border-color:var(--red-hi);background:#1f1f23}
+input[type=time]{min-height:46px;padding:8px 10px;font-weight:700;-webkit-appearance:none;appearance:none}
+input::placeholder,textarea::placeholder{color:var(--faint);font-weight:500}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.two label.f{margin-top:10px}
+.tip{background:rgba(217,168,78,.08);border:1px solid rgba(217,168,78,.25);border-radius:16px;padding:12px 14px;font-size:14px;color:var(--dim);margin-bottom:14px}
+.tip b{color:var(--gold)}
+code{font:700 13px/1 ui-monospace,Consolas,monospace;background:var(--ink-4);color:var(--cream);padding:3px 6px;border-radius:6px}
+
+/* toggle */
+.switch{position:relative;display:inline-flex;align-items:center;gap:10px;cursor:pointer;min-height:44px;font-weight:700;font-size:15px}
+.switch input{position:absolute;opacity:0;width:1px;height:1px}
+.switch i{width:52px;height:30px;border-radius:99px;background:var(--ink-4);position:relative;transition:background .25s;flex:none}
+.switch i::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .3s var(--ease)}
+.switch input:checked+i{background:var(--red)}
+.switch input:checked+i::after{transform:translateX(22px)}
+.switch input:focus-visible+i{outline:2px solid var(--gold);outline-offset:2px}
+.switch.sm{font-size:13.5px;color:var(--dim);min-height:36px}
+.switch.sm i{width:44px;height:26px}
+.switch.sm i::after{width:20px;height:20px}
+.switch.sm input:checked+i::after{transform:translateX(18px)}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 20px;border-radius:999px;font-weight:800;font-size:15.5px;transition:transform .2s,background .2s,opacity .2s}
+.btn:active{transform:scale(.97)}
+.btn svg{width:18px;height:18px}
+.btn-red{background:var(--red);color:#fff}
+.btn-ghost{border:1.5px solid var(--line-2)}
+.btn-block{width:100%}
+.btn-sm{min-height:42px;padding:0 14px;font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line-2);font-size:14px;font-weight:700;color:var(--dim)}
+.chip:active{background:var(--ink-4)}
+.icon-btn{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;border:1px solid var(--line);background:var(--ink-3);flex:none}
+.icon-btn svg{width:18px;height:18px}
+.icon-btn.danger{color:var(--red-hi)}
+.icon-btn:disabled{opacity:.3}
+
+/* hours */
+.day{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.day:last-of-type{border:0}
+.day b{font-size:16px}
+.day .times{grid-column:1/-1;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}
+.day .times span{color:var(--faint);font-weight:700;font-size:14px}
+.day.closed .times{display:none}
+
+/* services */
+.svc{background:var(--ink-2);border:1px solid var(--line);border-radius:20px;padding:14px;margin-bottom:12px}
+.svc-top{display:grid;grid-template-columns:1fr 110px;gap:10px}
+.price-in{position:relative}
+.price-in::before{content:"$";position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--gold);font-weight:800;font-size:18px;pointer-events:none}
+.price-in input{padding-left:28px;font-size:20px;font-weight:800;color:var(--gold)}
+.logo-tile{margin-top:14px}
+.logo-prev{display:flex;align-items:center;gap:12px;padding:14px;border-radius:16px;background:#0a0a0b;border:1px solid var(--line)}
+.logo-prev img{width:52px;height:52px;object-fit:contain;border-radius:10px;flex:none}
+.logo-prev b{display:block;font:400 26px/1 var(--display);letter-spacing:.06em;text-transform:uppercase}
+.logo-prev small{display:block;font:700 10px/1 var(--sans);letter-spacing:.3em;text-transform:uppercase;color:var(--dim);margin-top:5px}
+.logo-tile .hint{margin-top:10px}
+.logo-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.links:empty{display:none}
+.links{margin-top:10px}
+.link-note{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;color:var(--dim);line-height:1.4;background:rgba(217,168,78,.08);border:1px solid rgba(217,168,78,.22);border-radius:12px;padding:9px 11px}
+.link-note b{color:var(--gold)}
+.link-note svg,.link-chip svg{width:16px;height:16px;flex:none;color:var(--gold);margin-top:1px}
+.link-chip{display:inline-flex;align-items:center;gap:6px;margin-top:2px;font-size:13px}
+.fact-ed{padding:12px 0;border-bottom:1px solid var(--line)}
+.fact-ed:last-child{border:0;padding-bottom:0}
+.fact-ed .hint b{color:var(--gold)}
+select{width:100%;min-height:50px;padding:12px 40px 12px 14px;border-radius:14px;border:1.5px solid var(--line-2);background:var(--ink-3) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='%23b3ada1' stroke-width='2.4' stroke-linecap='round' d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center/18px;
+  font-size:16px;font-weight:700;outline:none;-webkit-appearance:none;appearance:none}
+select:focus{border-color:var(--red-hi)}
+.svc-photo{display:flex;gap:10px;align-items:center;margin-top:10px;padding:8px;border-radius:14px;background:var(--ink-3);border:1px solid var(--line)}
+.svc-photo img{width:64px;height:64px;border-radius:10px;object-fit:cover;flex:none}
+.svc-photo .ph-empty{width:64px;height:64px;border-radius:10px;border:2px dashed var(--line-2);display:grid;place-items:center;color:var(--faint);flex:none}
+.svc-photo .ph-empty svg{width:22px;height:22px}
+.svc-photo .grow{flex:1;font-size:13.5px;color:var(--dim);font-weight:600;line-height:1.35}
+.svc-photo .acts{display:flex;gap:6px}
+.svc-tools{display:flex;gap:8px;margin-top:10px;align-items:center;justify-content:space-between}
+.svc-tools .move{display:flex;gap:8px}
+
+/* photos */
+.photos{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.ph{background:var(--ink-3);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.ph .img{position:relative;aspect-ratio:4/5;background:var(--ink-4)}
+.ph .img img{width:100%;height:100%;object-fit:cover}
+.ph .vid,.svc-photo .vid{position:absolute;bottom:8px;right:8px;background:rgba(10,10,11,.8);color:var(--cream);font-size:11px;font-weight:800;padding:4px 8px;border-radius:99px}
+.ph .new{position:absolute;top:8px;left:8px;background:var(--gold);color:#1a1206;font-size:11px;font-weight:800;letter-spacing:.08em;padding:4px 8px;border-radius:99px;text-transform:uppercase}
+.ph input{min-height:44px;border-radius:0;border:0;border-top:1px solid var(--line);font-size:16px;padding:10px 12px;background:var(--ink-3)}
+.ph .tools{display:flex;justify-content:space-between;padding:8px;gap:6px;border-top:1px solid var(--line)}
+.ph .tools .icon-btn{width:40px;height:40px}
+.add-photo{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:200px;border:2px dashed var(--line-2);border-radius:16px;color:var(--dim);font-weight:800;font-size:14.5px;text-align:center;padding:10px}
+.add-photo svg{width:30px;height:30px;color:var(--red-hi)}
+.wide-ph{grid-column:1/-1}
+.wide-ph .img{aspect-ratio:16/10}
+
+/* reviews + layout rows */
+.rev{background:var(--ink-3);border:1px solid var(--line);border-radius:16px;padding:12px;margin-top:12px}
+.rev .row{display:flex;gap:8px;margin-top:8px}
+.rev .row input{flex:1}
+.lay{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.lay:last-child{border:0}
+.lay .num{width:28px;height:28px;border-radius:50%;background:var(--ink-4);display:grid;place-items:center;font-weight:800;font-size:13px;flex:none}
+.lay .name{flex:1;font-weight:800;font-size:15.5px;line-height:1.25}
+.lay .name small{display:block;color:var(--faint);font-weight:600;font-size:12.5px}
+.lay.off .name{color:var(--faint);text-decoration:line-through}
+.lay .icon-btn{width:40px;height:40px}
+.lay.fixed{opacity:.6}
+
+/* publish bar + tabs */
+.pubbar{position:fixed;left:0;right:0;bottom:calc(var(--tabs) + env(safe-area-inset-bottom));z-index:30;padding:10px 14px;
+  background:linear-gradient(180deg,rgba(10,10,11,0),rgba(10,10,11,.97) 30%);transform:translateY(130%);transition:transform .45s var(--ease)}
+.pubbar.show{transform:none}
+.pubbar .inner{max-width:680px;margin:0 auto;display:flex;gap:10px;align-items:center}
+.pubbar .count{flex:none;font-size:12.5px;font-weight:700;color:var(--dim);line-height:1.25;max-width:96px}
+.pubbar .btn{min-height:54px}
+.pubbar .btn-red{flex:1;font-size:16.5px;box-shadow:0 14px 32px -12px rgba(211,38,46,.8)}
+.pubbar .btn-ghost{padding:0 16px;background:var(--ink-2)}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:31;display:grid;grid-template-columns:repeat(5,1fr);
+  padding:6px 4px env(safe-area-inset-bottom);background:var(--ink-2);border-top:1px solid var(--line);height:calc(var(--tabs) + env(safe-area-inset-bottom))}
+.tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:11px;font-weight:800;color:var(--faint);letter-spacing:.02em;border-radius:12px;transition:color .2s}
+.tab svg{width:22px;height:22px}
+.tab.on{color:var(--cream)}
+.tab.on svg{color:var(--red-hi)}
+/* while typing on a phone, hide the bottom bars so the keyboard doesn't squeeze the field */
+body.typing .tabs,body.typing .pubbar{visibility:hidden}
+body.typing{padding-bottom:24px}
+
+/* live preview */
+.preview{position:fixed;inset:0;z-index:40;background:var(--ink);display:flex;flex-direction:column;transform:translateY(100%);transition:transform .5s var(--ease);visibility:hidden}
+.preview.open{transform:none;visibility:visible}
+.preview-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:var(--ink-2);border-bottom:1px solid var(--line)}
+.preview-bar b{font:400 19px/1 var(--display);text-transform:uppercase;letter-spacing:.04em}
+.preview-bar small{display:block;font:700 12px/1.3 var(--sans);color:var(--gold);margin-top:3px}
+.preview iframe{flex:1;width:100%;min-height:0;border:0;background:var(--ink)}
+.preview.split{overflow:hidden}
+.preview .pv-actions{display:flex;gap:8px}
+/* split view: live preview on top, editor underneath, drag bar between */
+:root{--pvf:.45}
+.pv-handle{display:none}
+.preview.split{bottom:auto;height:calc(var(--pvf)*100vh + var(--hdl));height:calc(var(--pvf)*100dvh + var(--hdl) + env(safe-area-inset-top));padding-top:env(safe-area-inset-top);
+  transform:translateY(-100%);box-shadow:0 20px 36px -14px rgba(0,0,0,.85);border-bottom:1px solid var(--line-2)}
+.preview.split.open{transform:none}
+.preview.split .preview-bar{display:none}
+.preview.split .pv-handle{display:flex;flex-direction:column;align-items:center;gap:3px;flex:none;height:var(--hdl);padding:4px 10px 5px;background:var(--ink-2);touch-action:none;cursor:ns-resize;user-select:none;-webkit-user-select:none}
+.pv-handle .grip{width:44px;height:5px;border-radius:9px;background:var(--line-2);flex:none}
+.pv-handle .row{display:flex;align-items:center;gap:8px;width:100%;max-width:680px}
+.pv-handle .hint{flex:1;min-width:0;font-size:12.5px;font-weight:700;color:var(--dim);line-height:1.25;display:flex;align-items:center;gap:6px}
+.pv-handle .hint b{color:var(--gold)}
+.pv-handle .hint svg{width:16px;height:16px;flex:none;color:var(--gold)}
+.pv-handle .icon-btn{width:38px;height:34px;border-radius:10px}
+@media (max-width:380px){ .pv-handle .hint .more{display:none} }
+.preview.dragging iframe{pointer-events:none}
+.preview.dragging .grip{background:var(--gold)}
+body.split .top{display:none}
+/* split view: the editor is its own scroll area under the preview, so the two never scroll together */
+body.split{overflow:hidden;padding-bottom:0}
+body.split main{position:fixed;left:0;right:0;max-width:none;margin:0;
+  top:calc(var(--pvf)*100vh + var(--hdl));top:calc(var(--pvf)*100dvh + var(--hdl) + env(safe-area-inset-top));
+  bottom:calc(var(--tabs) + env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+  padding:12px 12px calc(var(--pub) + 16px)}
+body.split main>.pane{max-width:680px;margin:0 auto}
+body.split.typing main{bottom:0}
+
+/* toast + overlay */
+.toast{position:fixed;left:50%;top:calc(76px + env(safe-area-inset-top));z-index:60;transform:translate(-50%,-20px);opacity:0;pointer-events:none;
+  max-width:calc(100% - 32px);padding:13px 18px;border-radius:14px;background:var(--cream);color:var(--ink);font-weight:800;font-size:15px;box-shadow:0 20px 40px -10px rgba(0,0,0,.6);transition:transform .4s var(--ease),opacity .4s}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast.err{background:var(--red);color:#fff}
+.overlay{position:fixed;inset:0;z-index:50;background:rgba(5,5,6,.88);display:grid;place-items:center;padding:24px;opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
+.overlay.show{opacity:1;visibility:visible}
+.overlay .box{width:100%;max-width:380px;background:var(--ink-2);border:1px solid var(--line-2);border-radius:24px;padding:26px 22px;text-align:center}
+.overlay h3{font:400 30px/1 var(--display);text-transform:uppercase;margin:14px 0 8px}
+.overlay p{color:var(--dim);font-size:15px}
+.overlay .btn{margin-top:20px}
+.spin{width:46px;height:46px;margin:0 auto;border-radius:50%;border:4px solid var(--ink-4);border-top-color:var(--red-hi);animation:sp 0.9s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.tick{width:58px;height:58px;margin:0 auto;border-radius:50%;background:var(--green);display:grid;place-items:center;color:#0a0a0b}
+.tick svg{width:30px;height:30px}
+
+/* setup */
+.setup{max-width:480px;margin:0 auto;padding:28px 18px 40px}
+.setup .logo{width:76px;height:76px;border-radius:20px;margin-bottom:18px}
+.setup h1{font-size:42px}
+.steps{counter-reset:s;list-style:none;margin:18px 0}
+.steps li{counter-increment:s;position:relative;padding-left:40px;margin:12px 0;color:var(--dim);font-size:15px}
+.steps li::before{content:counter(s);position:absolute;left:0;top:-2px;width:28px;height:28px;border-radius:50%;background:var(--ink-4);color:var(--cream);display:grid;place-items:center;font-weight:800;font-size:14px}
+details.plain{margin-top:16px;color:var(--dim)}
+details.plain summary{cursor:pointer;font-weight:700;font-size:14px;min-height:40px;display:flex;align-items:center}
+.err-msg{color:var(--red-hi);font-weight:700;font-size:14.5px;margin-top:10px}
+.loading{display:grid;place-items:center;min-height:60svh}
+.small-link{display:block;text-align:center;margin:26px auto 0;color:var(--faint);font-size:13.5px;font-weight:700;min-height:40px}
+
+@media (min-width:620px){ .photos{grid-template-columns:repeat(3,1fr)} }
+
+/* ===== compact sizing: more fits on a phone screen ===== */
+:root{--tabs:54px;--pub:60px;--hdl:44px}
+body{font-size:15px}
+.top{padding:calc(6px + env(safe-area-inset-top)) 12px 6px}
+.brand{font-size:17px;gap:8px}.brand img{width:28px;height:28px;border-radius:7px}.brand small{font-size:9px;margin-top:3px}
+.pill{min-height:36px;padding:0 12px;font-size:13px}.pill svg{width:15px;height:15px}
+main{padding:12px 12px 0}
+h1{font-size:26px}
+.sub{font-size:13.5px;margin:4px 0 12px}
+.card{padding:12px;border-radius:16px;margin-bottom:10px}
+.card h2{font-size:15px}.card .hint,.hint{font-size:13px}
+details.card>summary{padding:12px;font-size:15px}
+details.card>summary small{font-size:12px}
+details.card>.body{padding:0 12px 12px;margin-top:-4px}
+label.f{margin-top:9px}
+label.f>span{font-size:12px;margin-bottom:4px}
+input[type=text],input[type=tel],input[type=url],input[type=password],input[type=time],textarea{min-height:40px;padding:8px 11px;border-radius:11px;font-size:15px}
+textarea{min-height:62px}
+input[type=time]{min-height:38px;padding:6px 8px}
+select{min-height:40px;padding:8px 34px 8px 11px;border-radius:11px;font-size:15px;background-size:16px;background-position:right 10px center}
+.two{gap:8px}.two label.f{margin-top:8px}
+.tip{padding:9px 11px;font-size:13px;margin-bottom:10px;border-radius:12px}
+.btn{min-height:42px;padding:0 16px;font-size:14px}
+.btn-sm{min-height:36px;padding:0 12px;font-size:13px}
+.btn svg{width:16px;height:16px}
+.chip{min-height:34px;padding:0 12px;font-size:13px}
+.chips{gap:6px;margin-top:9px}
+.icon-btn{width:38px;height:38px;border-radius:10px}.icon-btn svg{width:16px;height:16px}
+.switch{min-height:38px;font-size:14px;gap:8px}
+.switch i{width:44px;height:26px}.switch i::after{width:20px;height:20px}.switch input:checked+i::after{transform:translateX(18px)}
+.switch.sm{min-height:32px;font-size:12.5px}
+.switch.sm i{width:38px;height:22px}.switch.sm i::after{width:16px;height:16px}.switch.sm input:checked+i::after{transform:translateX(16px)}
+.day{padding:8px 0;gap:6px}.day b{font-size:14.5px}.day .times{gap:6px}
+.svc{padding:11px;border-radius:16px;margin-bottom:10px}
+.svc-top{grid-template-columns:1fr 92px;gap:8px}
+.price-in::before{left:11px;font-size:16px}.price-in input{padding-left:24px;font-size:17px}
+.svc-photo{margin-top:8px;padding:6px;gap:8px;border-radius:12px}
+.svc-photo img,.svc-photo .ph-empty{width:48px;height:48px;border-radius:8px}
+.svc-photo .grow{font-size:12.5px}
+.svc-tools{margin-top:8px}
+.links{margin-top:8px}.link-note{font-size:12.5px;padding:7px 9px;border-radius:10px}
+.photos{gap:8px;margin-top:10px}
+.ph{border-radius:12px}.ph input{min-height:38px;font-size:14px;padding:7px 9px}
+.ph .tools{padding:6px}.ph .tools .icon-btn{width:34px;height:34px}
+.add-photo{min-height:150px;font-size:13px;border-radius:12px}.add-photo svg{width:24px;height:24px}
+.rev{padding:9px;margin-top:9px;border-radius:12px}
+.lay{padding:6px 0;gap:8px}.lay .name{font-size:14px}.lay .name small{font-size:11.5px}.lay .num{width:24px;height:24px;font-size:12px}
+.lay .icon-btn{width:34px;height:34px}
+.fact-ed{padding:9px 0}
+.logo-prev{padding:10px}.logo-prev img{width:42px;height:42px}.logo-prev b{font-size:21px}
+.tabs{padding:4px 4px env(safe-area-inset-bottom)}
+.tab{font-size:10.5px;gap:3px}.tab svg{width:20px;height:20px}
+.pubbar{padding:8px 12px}
+.pubbar .btn{min-height:44px}.pubbar .btn-red{font-size:15px}.pubbar .count{font-size:11.5px;max-width:90px}
+.pv-handle .hint{font-size:12px}
+.pv-handle .icon-btn{width:34px;height:28px;border-radius:8px}
+.pv-handle .grip{width:40px;height:4px}
+.preview-bar{padding:calc(6px + env(safe-area-inset-top)) 12px 6px}
+.toast{top:calc(56px + env(safe-area-inset-top));font-size:14px;padding:10px 14px}
+/* design tab */
+.swatches{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.sw{position:relative;width:38px;height:38px;border-radius:50%;background:var(--c);border:2px solid rgba(255,255,255,.14);flex:none;cursor:pointer;display:grid;place-items:center}
+.sw.on{box-shadow:0 0 0 3px var(--ink-1,#111),0 0 0 5px #fff}
+.sw.custom{background:conic-gradient(#f33,#fd3,#3d6,#3cf,#73f,#f3c,#f33)}
+.sw.custom.on{background:var(--c)}
+.sw.custom span{font:900 18px/1 var(--sans);color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.7);pointer-events:none}
+.sw.custom input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0}
+.sub-card{background:var(--ink-2);margin:10px 0 0;box-shadow:none}
+.danger-text{color:#ff8a8f}
+.undo-btn{flex:none;min-height:44px;padding:0 10px;border-radius:12px;border:1px solid var(--line-2);font-size:12.5px;font-weight:800;color:var(--dim);background:transparent}
+.help h3{margin-bottom:6px}
+.help ol{text-align:left;margin:6px 0 14px;padding-left:20px;font-size:14px;line-height:1.5;color:var(--dim)}
+.help ol li{margin-bottom:6px}
+.help b{color:var(--text,#fff)}
+.help{max-height:calc(100dvh - 90px);overflow:auto;text-align:left}
+@media (max-width:360px){ .pill span{display:none} .brand small{display:none} }
+@media (prefers-reduced-motion:reduce){ *,*::before,*::after{animation:none!important;transition-duration:.01ms!important} }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-clock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></g></symbol>
+    <symbol id="i-tag" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></g></symbol>
+    <symbol id="i-photo" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></g></symbol>
+    <symbol id="i-text" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></g></symbol>
+    <symbol id="i-layout" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="6" rx="2"/><rect x="3" y="13" width="18" height="8" rx="2"/></g></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></g></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="m6 15 6-6 6 6"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-left" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="m15 6-6 6 6 6"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-ext" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M7 17 17 7M8 7h9v9"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M5 12l5 5L20 7"/></symbol>
+    <symbol id="i-swap" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h13l-3-3M20 17H7l3 3"/></g></symbol>
+    <symbol id="i-split" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M4 12h16"/></g></symbol>
+    <symbol id="i-full" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
+    <symbol id="i-updown" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M12 3v18M7 8l5-5 5 5M7 16l5 5 5-5"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></g></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M6 6l12 12M18 6 6 18"/></symbol>
+  </defs>
+</svg>
+
+<!-- SETUP (first time only) -->
+<section class="setup" id="setup" hidden>
+  <img class="logo" src="icon-192.png" alt="">
+  <h1>Solo Editor</h1>
+  <p class="sub">Change your whole website from your phone: prices, hours, photos, text and layout.</p>
+  <div class="card">
+    <h2>Connect your website</h2>
+    <p class="hint">One-time setup. Paste the access key for your website. Your handover guide shows how to make one on GitHub.</p>
+    <label class="f"><span>Access key</span><input type="password" id="tokenIn" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…"></label>
+    <details class="plain" id="adv">
+      <summary>Website details</summary>
+      <label class="f"><span>GitHub username</span><input type="text" id="ownerIn" autocapitalize="off" spellcheck="false"></label>
+      <label class="f"><span>Website repository</span><input type="text" id="repoIn" autocapitalize="off" spellcheck="false"></label>
+      <label class="f"><span>Branch</span><input type="text" id="branchIn" autocapitalize="off" spellcheck="false" value="main"></label>
+    </details>
+    <p class="err-msg" id="setupErr" hidden></p>
+    <button class="btn btn-red btn-block" id="connectBtn" style="margin-top:18px">Connect</button>
+  </div>
+  <ol class="steps">
+    <li>Connect once with your access key.</li>
+    <li>In Chrome tap <b>⋮ → Add to Home screen</b> (iPhone: <b>Share → Add to Home Screen</b>) so Solo Editor opens like an app.</li>
+    <li>Make changes, tap <b>Preview</b> to see them, then <b>Publish</b>. Your website updates in a minute or two.</li>
+  </ol>
+</section>
+
+<!-- APP -->
+<div id="app" hidden>
+  <header class="top">
+    <div class="brand"><img src="icon-192.png" alt=""><div>Solo Editor<small>Your website</small></div></div>
+    <div class="top-btns">
+      <button class="pill" id="helpBtn" aria-label="How to use Solo Editor"><b style="font-size:15px">?</b></button>
+      <button class="pill hot" id="previewBtn"><svg><use href="#i-eye"/></svg><span>Preview</span></button>
+      <a class="pill" href="../" target="_blank" rel="noopener" aria-label="Open live website"><svg><use href="#i-ext"/></svg><span>Live</span></a>
+    </div>
+  </header>
+  <main id="main"><div class="loading"><div class="spin"></div></div></main>
+
+  <div class="pubbar" id="pubbar">
+    <div class="inner">
+      <span class="count" id="pubCount"></span>
+      <button class="undo-btn" id="undoBtn" aria-label="Undo all changes that are not published">Undo</button>
+      <button class="btn btn-ghost" id="pubPreview" aria-label="Preview changes"><svg><use href="#i-eye"/></svg></button>
+      <button class="btn btn-red" id="publishBtn">Publish</button>
+    </div>
+  </div>
+
+  <nav class="tabs" aria-label="Sections">
+    <button class="tab on" data-tab="shop"><svg><use href="#i-clock"/></svg>Hours</button>
+    <button class="tab" data-tab="prices"><svg><use href="#i-tag"/></svg>Prices</button>
+    <button class="tab" data-tab="photos"><svg><use href="#i-photo"/></svg>Photos</button>
+    <button class="tab" data-tab="text"><svg><use href="#i-text"/></svg>Text</button>
+    <button class="tab" data-tab="layout"><svg><use href="#i-layout"/></svg>Design</button>
+  </nav>
+
+  <div class="preview" id="preview" aria-hidden="true">
+    <div class="preview-bar">
+      <div><b>Preview</b><small id="pvNote">Not live yet. Only you can see this.</small></div>
+      <div class="pv-actions">
+        <button class="btn btn-red btn-sm" id="pvPublish">Publish</button>
+        <button class="icon-btn" id="pvToSplit" aria-label="Edit with preview (half screen)"><svg><use href="#i-split"/></svg></button>
+        <button class="icon-btn" id="pvClose" aria-label="Close preview"><svg><use href="#i-x"/></svg></button>
+      </div>
+    </div>
+    <iframe id="pvFrame" title="Website preview"></iframe>
+    <div class="pv-handle" id="pvHandle">
+      <span class="grip"></span>
+      <div class="row">
+        <span class="hint"><svg><use href="#i-updown"/></svg><span><b>Live preview</b> · drag this bar to resize.<span class="more"> Tap a box below to jump there.</span></span></span>
+        <button class="icon-btn" id="pvFull" aria-label="Full screen preview"><svg><use href="#i-full"/></svg></button>
+        <button class="icon-btn" id="pvSplitClose" aria-label="Close preview"><svg><use href="#i-x"/></svg></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<input type="file" id="fileIn" accept="image/*" multiple hidden>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="overlay" id="overlay" role="dialog" aria-modal="true"><div class="box" id="overlayBox"></div></div>
+
+<script>
+(() => {
+  // ================= state =================
+  const LS = { token: "soloEditor.token", repo: "soloEditor.repo", draft: "soloEditor.draft", tab: "soloEditor.tab" };
+  const DEMO = new URLSearchParams(location.search).has("demo"); // ?demo = try the editor without connecting (nothing is published)
+  let cfg = { owner: "", repo: "", branch: "main" };
+  let token = "";
+  let C = null;             // content being edited
+  let base = "";            // JSON of the content as last published
+  const uploads = new Map(); // path -> { b64, url } new photos waiting to publish
+  const removals = new Set();// uploaded photo files to delete on publish
+  let tab = localStorage.getItem(LS.tab) || "shop";
+
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, ch => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[ch]));
+  const clone = o => JSON.parse(JSON.stringify(o));
+  const getPath = path => path.split(".").reduce((o, k) => o == null ? o : o[k], C);
+  const setPath = (path, val) => { const ks = path.split("."); let o = C; ks.slice(0, -1).forEach(k => o = o[k] ??= {}); o[ks.at(-1)] = val; };
+  const isNum = p => /^\d+(\.\d+)?$/.test(String(p ?? "").trim());
+
+  // fill in anything older content.json files don't have yet
+  const newId = () => "s-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+  const DEFAULT_LAYOUT =["facts","marquee","services","cuts","shop","about","reviews","book","visit","band"];
+  const normalize = c => {
+    c.texts ??= {}; c.images ??= {}; c.notice ??= { show: false, text: "" };
+    c.facts ??= [{ value: "{price}", label: "{service}" }, { value: "{days}", label: "{daysLabel}" }, { value: "{latest}", label: "Open late" }];
+    c.layout ??= DEFAULT_LAYOUT.map(id => ({ id, show: true }));
+    DEFAULT_LAYOUT.forEach(id => { if (!c.layout.some(l => l.id === id)) c.layout.push({ id, show: true }); });
+    c.theme ??= {}; c.social ??= {}; c.seo ??= {}; c.custom ??= [];
+    c.custom.forEach(s => { if (!c.layout.some(l => l.id === s.id)) c.layout.push({ id: s.id, show: true }); });
+    c.layout = c.layout.filter(l => DEFAULT_LAYOUT.includes(l.id) || c.custom.some(s => s.id === l.id));
+    c.services ??= [];
+    // every service gets a fixed id, so boxes linked to it survive renames and reordering
+    c.services.forEach(s => { if (!s.id) s.id = newId(); });
+    const feat = c.services.find(s => s.featured) || c.services[0];
+    c.facts = c.facts.map(f => f && f.value === "{price}" && feat ? { link: feat.id, ...(f.label && f.label !== "{service}" ? { label: f.label } : {}) } : f);
+    c.cuts ??= []; c.gallery ??= []; c.reviews ??= []; c.about ??= ["", ""]; c.rating ??= { score: "", count: "" };
+    return c;
+  };
+
+  // ================= UI helpers =================
+  let toastT;
+  const toast = (msg, err) => {
+    const t = $("toast"); t.textContent = msg; t.className = "toast show" + (err ? " err" : "");
+    clearTimeout(toastT); toastT = setTimeout(() => t.className = "toast" + (err ? " err" : ""), err ? 5000 : 2600);
+  };
+  const overlay = html => { $("overlayBox").innerHTML = html; $("overlay").classList.add("show"); };
+  const closeOverlay = () => $("overlay").classList.remove("show");
+  $("overlay").addEventListener("click", e => { if (e.target.closest("[data-close]")) closeOverlay(); });
+
+  // ================= GitHub API =================
+  const gh = async (path, opts = {}) => {
+    const r = await fetch(`https://api.github.com/repos/${cfg.owner}/${cfg.repo}${path}`, {
+      ...opts,
+      headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28",
+        ...(opts.body ? { "Content-Type": "application/json" } : {}) },
+      cache: "no-store"
+    });
+    if (!r.ok) {
+      let msg = `GitHub error ${r.status}`;
+      try { msg = (await r.json()).message || msg; } catch {}
+      const e = new Error(msg); e.status = r.status; throw e;
+    }
+    return r.status === 204 ? null : r.json();
+  };
+  const b64ToText = b64 => new TextDecoder().decode(Uint8Array.from(atob(b64.replace(/\s/g, "")), c => c.charCodeAt(0)));
+  const friendly = e => e.status === 401 ? "Your access key has expired or is wrong. Reconnect with a new key."
+    : e.status === 403 ? "This key isn't allowed to change the website. It needs Contents: Read and write."
+    : e.status === 404 ? "Website not found. Check the username and repository name."
+    : !navigator.onLine ? "You're offline. Connect to the internet and try again."
+    : e.message || "Something went wrong. Try again.";
+
+  async function loadRemote() {
+    if (DEMO) return (await fetch("../content.json", { cache: "no-store" })).json();
+    const f = await gh(`/contents/content.json?ref=${encodeURIComponent(cfg.branch)}`);
+    return JSON.parse(b64ToText(f.content));
+  }
+
+  // one commit with the new photos + content.json, so the site updates once
+  async function publishRemote(contentText) {
+    if (DEMO) { await new Promise(r => setTimeout(r, 1200)); return "demo"; }
+    const ref = await gh(`/git/ref/heads/${encodeURIComponent(cfg.branch)}`);
+    const head = ref.object.sha;
+    const commit = await gh(`/git/commits/${head}`);
+    const tree = [];
+    for (const [path, u] of uploads) {
+      const blob = await gh(`/git/blobs`, { method: "POST", body: JSON.stringify({ content: u.b64, encoding: "base64" }) });
+      tree.push({ path, mode: "100644", type: "blob", sha: blob.sha });
+    }
+    for (const path of removals) if (!uploads.has(path)) tree.push({ path, mode: "100644", type: "blob", sha: null });
+    tree.push({ path: "content.json", mode: "100644", type: "blob", content: contentText });
+    const newTree = await gh(`/git/trees`, { method: "POST", body: JSON.stringify({ base_tree: commit.tree.sha, tree }) });
+    const newCommit = await gh(`/git/commits`, { method: "POST", body: JSON.stringify({ message: "Update website from Solo Editor", tree: newTree.sha, parents: [head] }) });
+    await gh(`/git/refs/heads/${encodeURIComponent(cfg.branch)}`, { method: "PATCH", body: JSON.stringify({ sha: newCommit.sha }) });
+    return newCommit.sha;
+  }
+
+  // ================= changes, draft =================
+  const SECTION_NAMES = { notice: "Notice", hours: "Hours", services: "Prices", cuts: "Haircut photos", gallery: "Shop photos", heroPhoto: "Main photo",
+    images: "Photos", business: "Contact", intro: "Intro", about: "About", rating: "Rating", reviews: "Reviews", texts: "Text", facts: "Top strip", layout: "Layout",
+    theme: "Colors", social: "Social links", seo: "Google search", custom: "Your sections" };
+  const changed = () => {
+    if (!C) return [];
+    const a = JSON.parse(base);
+    return [...new Set([...Object.keys(a), ...Object.keys(C)])].filter(k => JSON.stringify(C[k]) !== JSON.stringify(a[k]));
+  };
+  const saveDraft = () => {
+    const ch = changed();
+    if (ch.length) localStorage.setItem(LS.draft, JSON.stringify({ C, pending: [...uploads.keys()], removals: [...removals] }));
+    else localStorage.removeItem(LS.draft);
+    $("pubbar").classList.toggle("show", ch.length > 0);
+    const names = ch.map(k => SECTION_NAMES[k] || k);
+    $("pubCount").textContent = !ch.length ? "" : names.length <= 2 ? `${names.join(" + ")} changed` : `${names.length} sections changed`;
+  };
+  const touch = () => { saveDraft(); pushPreview(); };
+
+  // ================= photos =================
+  // what to show in the editor: a photo, or a video's cover picture
+  const photoUrl = p => {
+    if (!p || !p.src) return "";
+    const key = p.type === "video" ? p.poster : p.src;
+    if (key && uploads.has(key)) return uploads.get(key).url;
+    return key ? "../" + (p.type === "video" ? p.poster : (p.small || p.src)) : "";
+  };
+  const vidBadge = p => p && p.type === "video" ? '<span class="vid">▶ Video</span>' : "";
+  const loadImage = file => new Promise((res, rej) => {
+    const url = URL.createObjectURL(file), im = new Image();
+    im.onload = () => res({ im, url }); im.onerror = () => rej(new Error("That photo couldn't be opened. Try a JPG or PNG."));
+    im.src = url;
+  });
+  const toJpeg = (im, max) => {
+    const s = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight));
+    const c = document.createElement("canvas");
+    c.width = Math.round(im.naturalWidth * s); c.height = Math.round(im.naturalHeight * s);
+    const g = c.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(im, 0, 0, c.width, c.height);
+    return c.toDataURL("image/jpeg", 0.82);
+  };
+  const toPng = (im, max) => {
+    const s = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight));
+    const c = document.createElement("canvas");
+    c.width = Math.round(im.naturalWidth * s); c.height = Math.round(im.naturalHeight * s);
+    const g = c.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(im, 0, 0, c.width, c.height);
+    return c.toDataURL("image/png");
+  };
+  const forgetPhoto = p => {
+    if (!p) return;
+    for (const path of [p.src, p.small, p.mid, p.poster].filter(Boolean)) {
+      if (uploads.has(path)) uploads.delete(path);
+      else if (path.startsWith("img/u/")) removals.add(path);
+    }
+  };
+  // target = "list:cuts" | "list:gallery" | "slot:heroPhoto" | "slot:images.band" | "slot:services.2.photo"
+  let addTarget = "list:cuts";
+  // ---- videos: kept as they are (short clips), plus a cover picture from the first moment ----
+  const VIDEO_MAX_MB = 40;
+  const readB64 = file => new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => res(String(r.result).split(",")[1]);
+    r.onerror = () => rej(new Error("That video couldn't be read. Try again."));
+    r.readAsDataURL(file);
+  });
+  const videoCover = url => new Promise((res, rej) => {
+    const v = document.createElement("video");
+    let done = false;
+    const fail = () => { if (!done) { done = true; rej(new Error("That video couldn't be opened. Try a video from your phone's camera (MP4).")); } };
+    v.muted = true; v.playsInline = true; v.preload = "auto";
+    v.onerror = fail;
+    v.onloadeddata = () => { v.currentTime = Math.min(0.5, (v.duration || 1) / 2); };
+    v.onseeked = () => {
+      if (done) return;
+      const s = Math.min(1, 900 / Math.max(v.videoWidth, v.videoHeight));
+      const c = document.createElement("canvas");
+      c.width = Math.round(v.videoWidth * s); c.height = Math.round(v.videoHeight * s);
+      if (!c.width || !c.height) return fail();
+      c.getContext("2d").drawImage(v, 0, 0, c.width, c.height);
+      done = true; res(c.toDataURL("image/jpeg", 0.8));
+    };
+    setTimeout(fail, 20000);
+    v.src = url;
+  });
+  async function addVideo(file) {
+    const mb = file.size / 1048576;
+    if (mb > VIDEO_MAX_MB) throw new Error(`That video is ${Math.round(mb)} MB. Keep videos under ${VIDEO_MAX_MB} MB, about 15–20 seconds. Trim it in your phone's Gallery first.`);
+    const url = URL.createObjectURL(file);
+    const cover = await videoCover(url);
+    const ext = /webm/i.test(file.type) ? "webm" : /quicktime/i.test(file.type) || /\.mov$/i.test(file.name) ? "mov" : "mp4";
+    const id = `img/u/${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+    uploads.set(`${id}.${ext}`, { b64: await readB64(file), url, video: true });
+    uploads.set(`${id}-poster.jpg`, { b64: cover.split(",")[1], url: cover });
+    return { type: "video", src: `${id}.${ext}`, poster: `${id}-poster.jpg`, caption: "" };
+  }
+
+  async function addPhotos(files) {
+    if (!files.length) return;
+    const vids = files.some(f => f.type.startsWith("video/"));
+    overlay(`<div class="spin"></div><h3>Adding ${vids ? "video" : "photo"}${files.length > 1 ? "s" : ""}</h3><p>Getting ${files.length > 1 ? "them" : "it"} ready for your site…</p>`);
+    let added = 0;
+    const [kind, path] = addTarget.split(":");
+    for (const file of kind === "slot" ? files.slice(0, 1) : files) {
+      try {
+        if (file.type.startsWith("video/") || /\.(mp4|mov|webm|m4v)$/i.test(file.name)) {
+          if (path === "images.logo") throw new Error("The logo has to be a picture, not a video.");
+          const photo = await addVideo(file);
+          if (kind === "slot") { forgetPhoto(getPath(path)); setPath(path, photo); }
+          else C[path].unshift(photo);
+          added++; continue;
+        }
+        const { im, url } = await loadImage(file);
+        const id = `img/u/${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+        // logos keep a see-through background (PNG); photos become small JPEGs
+        const isLogo = path === "images.logo", ext = isLogo ? "png" : "jpg";
+        const big = isLogo ? toPng(im, 512) : toJpeg(im, 1600), small = isLogo ? toPng(im, 160) : toJpeg(im, 640);
+        const smallName = isLogo ? `${id}-160.png` : `${id}-640.jpg`;
+        uploads.set(`${id}.${ext}`, { b64: big.split(",")[1], url: isLogo ? big : small });
+        uploads.set(smallName, { b64: small.split(",")[1], url: small });
+        URL.revokeObjectURL(url);
+        const photo = { src: `${id}.${ext}`, small: smallName, caption: "" };
+        if (kind === "slot") { forgetPhoto(getPath(path)); setPath(path, photo); }
+        else C[path].unshift(photo);
+        added++;
+      } catch (e) { toast(e.message, true); }
+    }
+    closeOverlay();
+    if (added) {
+      const see = isOpen() ? "" : ` Tap Preview to see ${added > 1 ? "them" : "it"}.`;
+      toast((kind === "slot" ? "Updated." : `${added} added.`) + see); render(); touch();
+      if (isSplit()) { const sec = sectionFor(kind === "slot" ? path : path); if (sec) pushPreview(sec); }
+    }
+  }
+  $("fileIn").addEventListener("change", e => { addPhotos([...e.target.files]); e.target.value = ""; });
+
+  // ================= live preview =================
+  const JUMP = { shop: "visit", prices: "services", photos: "cuts", text: null, layout: null };
+  let pvReady = false, pvJump = null, pvT, lastJump = null;
+  const pv = $("preview");
+  const isOpen = () => pv.classList.contains("open");
+  const isSplit = () => isOpen() && pv.classList.contains("split");
+  const previewImages = () => Object.fromEntries([...uploads].map(([p, u]) => [p, u.url]));
+  const sendPreview = jump => $("pvFrame").contentWindow.postMessage({ type: "solo-preview", content: C, images: previewImages(), jump: jump || null }, location.origin);
+  const pushPreview = (jump) => {
+    if (!isOpen() || !pvReady) return;
+    if (jump) { lastJump = jump; sendPreview(jump); return; }  // jumps go now; plain edits are batched
+    clearTimeout(pvT); pvT = setTimeout(() => sendPreview(null), 250);
+  };
+  addEventListener("message", e => {
+    if (e.origin !== location.origin || !e.data || e.data.type !== "solo-preview-ready") return;
+    pvReady = true; pushPreview(pvJump || "top");
+  });
+
+  // which part of the website a field belongs to, so the preview can scroll there
+  const sectionFor = key => {
+    if (!key) return null;
+    const [a, b = ""] = key.split(".");
+    if (a === "texts") {
+      const t = [[/^hero|^bookButton|^logo/, "top"], [/^marquee/, "marquee"], [/^services|^prices/, "services"], [/^cuts/, "cuts"], [/^shop/, "shop"],
+        [/^about|^perk/, "about"], [/^reviews/, "reviews"], [/^book/, "book"], [/^visit/, "visit"], [/^band/, "band"]].find(([re]) => re.test(b));
+      return t ? t[1] : null;
+    }
+    if (a === "custom") { const c = C.custom[+b]; return c ? c.id : null; }
+    if (a === "theme") return "top";
+    if (a === "social" || (a === "business" && b === "googleUrl") || (a === "business" && b === "name")) return "band";
+    if (a === "business") return b === "bookingUrl" ? "book" : "visit";
+    if (a === "images") return b === "band" ? "band" : b === "logo" ? "top" : "visit";
+    return { facts: "facts", services: "services", cuts: "cuts", gallery: "shop", heroPhoto: "top", intro: "top", notice: "top",
+      about: "about", reviews: "reviews", rating: "reviews", hours: "visit" }[a] || null;
+  };
+  const followField = e => {
+    if (!isSplit()) return;
+    const el = e.target.closest && e.target.closest("[data-k],[data-target],[data-key]");
+    if (!el) return;
+    const key = el.dataset.k || (el.dataset.target || "").split(":")[1] || el.dataset.key;
+    const sec = sectionFor(key);
+    if (sec && sec !== lastJump) pushPreview(sec);
+  };
+  $("main").addEventListener("focusin", followField);
+  $("main").addEventListener("click", followField);
+
+  const setMode = mode => {
+    const y = getY();   // keep his place when switching between full page and split
+    pv.classList.toggle("split", mode === "split");
+    document.body.classList.toggle("split", mode === "split" && isOpen());
+    setY(y);
+  };
+  const openPreview = (mode = "split") => {
+    if (!isOpen()) try { history.pushState({ soloPreview: 1 }, ""); } catch {} // Android back button closes the preview, not the app
+    pvJump = JUMP[tab];
+    $("pvNote").textContent = changed().length ? "Not live yet. Only you can see this." : "This is your website right now.";
+    $("pvPublish").hidden = !changed().length;
+    pv.classList.add("open"); pv.setAttribute("aria-hidden", "false");
+    setMode(mode);
+    if (!pvReady) $("pvFrame").src = "../?preview";
+    else pushPreview(pvJump || lastJump || "top");
+  };
+  const hidePreview = () => { const y = getY(); pv.classList.remove("open"); pv.setAttribute("aria-hidden", "true"); document.body.classList.remove("split"); setY(y); };
+  const closePreview = () => { if (history.state && history.state.soloPreview) history.back(); else hidePreview(); };
+  addEventListener("popstate", () => { if (isOpen()) hidePreview(); });
+  $("previewBtn").addEventListener("click", () => openPreview("split"));
+  $("pubPreview").addEventListener("click", () => openPreview("split"));
+  $("pvClose").addEventListener("click", closePreview);
+  $("pvSplitClose").addEventListener("click", closePreview);
+  $("pvFull").addEventListener("click", () => { $("pvPublish").hidden = !changed().length; setMode("full"); });
+  $("pvToSplit").addEventListener("click", () => setMode("split"));
+  $("pvPublish").addEventListener("click", () => { closePreview(); publish(); });
+
+  // drag the bar to make the preview bigger or smaller
+  // the bar goes all the way: from preview hidden (0) to preview filling the screen
+  const viewH = () => window.visualViewport ? visualViewport.height : innerHeight;
+  const setPvf = f => {
+    const max = Math.max(0, (viewH() - 44) / viewH());
+    f = Math.min(max, Math.max(0, f));
+    if (f < .03) f = 0; if (f > max - .03) f = max;   // snap at the ends
+    document.documentElement.style.setProperty("--pvf", f.toFixed(3)); return f;
+  };
+  const savedPvf = parseFloat(localStorage.getItem("soloEditor.pvf"));
+  let pvf = setPvf(isNaN(savedPvf) ? .45 : savedPvf);
+  const handle = $("pvHandle");
+  handle.addEventListener("pointerdown", e => {
+    if (e.target.closest("button")) return;
+    e.preventDefault(); handle.setPointerCapture(e.pointerId); pv.classList.add("dragging");
+  });
+  handle.addEventListener("pointermove", e => {
+    if (!pv.classList.contains("dragging")) return;
+    pvf = setPvf((e.clientY - pv.getBoundingClientRect().top - 22) / viewH());
+  });
+  const endDrag = () => { if (!pv.classList.contains("dragging")) return; pv.classList.remove("dragging"); localStorage.setItem("soloEditor.pvf", pvf); };
+  handle.addEventListener("pointerup", endDrag);
+  handle.addEventListener("pointercancel", endDrag);
+
+  // keyboard open on a phone: hide the bottom bars while a text field has focus
+  const typingField = el => el && el.matches && el.matches('input[type=text],input[type=tel],input[type=url],input[type=password],textarea');
+  document.addEventListener("focusin", e => { if (matchMedia("(pointer:coarse)").matches && typingField(e.target)) document.body.classList.add("typing"); });
+  document.addEventListener("focusout", () => setTimeout(() => { if (!typingField(document.activeElement)) document.body.classList.remove("typing"); }, 50));
+
+  // ================= views =================
+  const DAYNAMES = ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
+  const sw = (path, checked, label, cls = "") => `<label class="switch ${cls}"><input type="checkbox" data-k="${path}" ${checked ? "checked" : ""}><i></i>${label}</label>`;
+  const field = (path, label, opts = {}) => {
+    const v = getPath(path) ?? "";
+    const inner = opts.area
+      ? `<textarea data-k="${path}" rows="${opts.rows || 3}" placeholder="${esc(opts.ph || "")}">${esc(v)}</textarea>`
+      : `<input type="${opts.type || "text"}" data-k="${path}" value="${esc(v)}" placeholder="${esc(opts.ph || "")}" ${opts.attrs || ""}>`;
+    return `<label class="f">${label ? `<span>${label}</span>` : ""}${inner}</label>`;
+  };
+  const T = (key, label, opts) => field(`texts.${key}`, label, opts);
+  const group = (title, note, body, open) => `<details class="card"${open ? " open" : ""}><summary><div>${title}${note ? `<small>${note}</small>` : ""}</div></summary><div class="body">${body}</div></details>`;
+  const photoTile = (key, p, i, len) => `<div class="ph">
+    <div class="img"><img src="${esc(photoUrl(p))}" alt="" loading="lazy">${uploads.has(p.src) ? '<span class="new">New</span>' : ""}${vidBadge(p)}</div>
+    <input type="text" data-k="${key}.${i}.caption" value="${esc(p.caption)}" placeholder="Caption" aria-label="Caption">
+    <div class="tools">
+      <button class="icon-btn" data-act="phLeft" data-key="${key}" data-i="${i}" ${i === 0 ? "disabled" : ""} aria-label="Move earlier"><svg><use href="#i-left"/></svg></button>
+      <button class="icon-btn" data-act="phRight" data-key="${key}" data-i="${i}" ${i === len - 1 ? "disabled" : ""} aria-label="Move later"><svg><use href="#i-right"/></svg></button>
+      <button class="icon-btn danger" data-act="phDel" data-key="${key}" data-i="${i}" aria-label="Remove photo"><svg><use href="#i-trash"/></svg></button>
+    </div></div>`;
+  const slotTile = (path, label) => {
+    const p = getPath(path);
+    return `<div class="photos"><div class="ph wide-ph"><div class="img">${p && p.src ? `<img src="${esc(photoUrl(p))}" alt="">` : ""}${p && uploads.has(p.src) ? '<span class="new">New</span>' : ""}${vidBadge(p)}</div>
+      <div class="tools"><button class="btn btn-ghost btn-sm btn-block" data-act="addPhoto" data-target="slot:${path}"><svg><use href="#i-swap"/></svg>${label}</button></div></div></div>`;
+  };
+  const logoTile = () => {
+    const p = C.images.logo, has = p && p.src;
+    return `<div class="logo-tile">
+      <div class="logo-prev"><img src="${has ? esc(uploads.has(p.src) ? uploads.get(p.src).url : "../" + p.src) : "icon-192.png"}" alt="">
+        <div><b>${esc(C.texts.logoName || "")}</b><small>${esc(C.texts.logoTag || "")}</small></div></div>
+      <p class="hint">${has ? (uploads.has(p.src) ? "Your new logo (not published yet)." : "Your logo.") : "Using the scissors logo."}</p>
+      <div class="logo-acts">
+        <button class="btn btn-ghost btn-sm" data-act="addPhoto" data-target="slot:images.logo"><svg><use href="#i-swap"/></svg>${has ? "Change logo" : "Upload my logo"}</button>
+        ${has ? `<button class="btn btn-ghost btn-sm" data-act="logoDel">Use scissors logo</button>` : ""}
+      </div></div>`;
+  };
+  let openCustom = -1;   // a section he just added opens straight away
+  const ACCENTS = [["#d3262e", "Barber red"], ["#1f6feb", "Blue"], ["#0e9f6e", "Green"], ["#7c3aed", "Purple"], ["#e8590c", "Orange"], ["#db2777", "Pink"], ["#b8862f", "Gold"], ["#6b7280", "Steel"]];
+  const HIGHLIGHTS = [["#d9a84e", "Gold"], ["#f4eee2", "Cream"], ["#ef3a42", "Red"], ["#4dabf7", "Sky"], ["#51cf66", "Mint"], ["#c0c0c0", "Silver"]];
+  const HEAD_FONTS = [["anton", "Anton (original, bold & tall)"], ["bebas", "Bebas Neue (clean & tall)"], ["oswald", "Oswald (modern)"], ["archivo", "Archivo Black (heavy)"], ["teko", "Teko (sporty)"], ["playfair", "Playfair Display (classy)"], ["marker", "Permanent Marker (hand-drawn)"]];
+  const layName = l => {
+    if (LAYOUT_NAMES[l.id]) return LAYOUT_NAMES[l.id];
+    const c = C.custom.find(x => x.id === l.id);
+    return c ? [c.title ? c.title.replace(/\*/g, "") : "New section", "Your own section"] : [l.id, ""];
+  };
+  const LAYOUT_NAMES = {
+    facts: ["Price & hours strip", "The 3 boxes under the top photo"], marquee: ["Scrolling red strip", "The moving words"],
+    services: ["Prices", "Your services and prices"], cuts: ["Haircut photos", "“The Work” slider"], shop: ["Shop photos", "Inside the shop"],
+    about: ["About", "Your story and 3 reasons"], reviews: ["Reviews", "Google rating and quotes"], book: ["Online booking", "Calendar to book a time"],
+    visit: ["Hours & location", "Hours, address, map"], band: ["Bottom banner", "“Look sharp today.”"]
+  };
+
+  // ---- prices that show up elsewhere on the site ----
+  const linksFor = s => {
+    const where = [];
+    C.facts.forEach((f, i) => { if (f && f.link === s.id) where.push(`Box ${i + 1} under the top photo`); });
+    const priced = C.services.filter(x => isNum(x.price)).slice(0, 2);
+    if (priced.includes(s)) Object.entries(C.texts).forEach(([k, v]) => {
+      if (typeof v !== "string" || !v.includes("{prices}")) return;
+      const m = k.match(/^perk(\d)Text$/);
+      where.push(m ? `“${C.texts[`perk${m[1]}Title`] || "About"}” in About` : "About section");
+    });
+    const freeBox = C.facts.findIndex(f => f && f.link === s.id) < 0 && isNum(s.price);
+    return (where.length ? `<p class="link-note"><svg><use href="#i-link"/></svg><span><b>Also updates:</b> ${where.map(esc).join(" · ")}</span></p>` : "")
+      + (freeBox ? `<button class="chip link-chip" data-act="toBox" data-id="${esc(s.id)}"><svg><use href="#i-link"/></svg>Show this price in box 1 at the top</button>` : "");
+  };
+  const factType = f => !f ? "custom" : f.link ? "svc:" + f.link : f.value === "{days}" ? "days" : f.value === "{latest}" ? "late" : "custom";
+  const factEditor = (f, i) => {
+    const type = factType(f), svc = f && f.link && C.services.find(s => s.id === f.link);
+    const opts = [...C.services.map(s => [`svc:${s.id}`, `Price of ${s.name || "(no name)"}`]), ["days", "Days open (from your hours)"], ["late", "Closing time (from your hours)"], ["custom", "My own words"]];
+    let body = "";
+    if (svc) body = `<p class="hint">Shows <b>${esc(isNum(svc.price) ? "$" + svc.price : svc.price)}</b> now. Changes by itself when you change the ${esc(svc.name)} price.</p>${field(`facts.${i}.label`, "Small text (optional)", { ph: isNum(svc.price) ? `${svc.name}s` : svc.name })}`;
+    else if (type === "days") body = `<p class="hint">Counts the days you're open in Hours, e.g. “7 Days · Every week”.</p>`;
+    else if (type === "late") body = `${field(`facts.${i}.label`, "Small text", { ph: "Open late" })}<p class="hint">Shows your latest closing time from Hours.</p>`;
+    else body = `<div class="two">${field(`facts.${i}.value`, "Big text", { ph: "$20" })}${field(`facts.${i}.label`, "Small text", { ph: "Haircuts" })}</div>`;
+    return `<div class="fact-ed"><label class="f"><span>Box ${i + 1} shows</span>
+      <select data-fact="${i}">${opts.map(([v, t]) => `<option value="${esc(v)}" ${v === type ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></label>${body}</div>`;
+  };
+  const setFactType = (i, v) => {
+    const old = C.facts[i], svc = old && old.link && C.services.find(s => s.id === old.link);
+    if (v.startsWith("svc:")) C.facts[i] = { link: v.slice(4) };
+    else if (v === "days") C.facts[i] = { value: "{days}", label: "{daysLabel}" };
+    else if (v === "late") C.facts[i] = { value: "{latest}", label: "Open late" };
+    else C.facts[i] = svc ? { value: isNum(svc.price) ? `$${svc.price}` : String(svc.price), label: old.label || `${svc.name}s` } : { value: "", label: "" };
+  };
+
+  const views = {
+    shop() {
+      const n = C.notice;
+      return `<h1>Hours</h1><p class="sub">Set your opening hours and post a notice at the top of your site.</p>
+      <div class="card">
+        <h2>Opening hours</h2>
+        ${C.hours.map((h, i) => `<div class="day${h.closed ? " closed" : ""}">
+          <b>${h.day}</b>${sw(`hours.${i}.closed`, h.closed, "Closed", "sm")}
+          <div class="times"><input type="time" data-k="hours.${i}.open" value="${esc(h.open)}" aria-label="${h.day} opens"><span>to</span><input type="time" data-k="hours.${i}.close" value="${esc(h.close)}" aria-label="${h.day} closes"></div>
+        </div>`).join("")}
+        <button class="btn btn-ghost btn-block btn-sm" data-act="copyMon" style="margin-top:12px">Use Monday's hours for every day</button>
+      </div>
+      <div class="card">
+        <h2>Notice banner ${sw("notice.show", n.show, "")}</h2>
+        <p class="hint">Shows in red at the top of your website. Great for holidays or closing early.</p>
+        <label class="f"><span>Message</span><textarea data-k="notice.text" rows="2" placeholder="e.g. Closed Christmas Day. Open again Dec 26 at 9:30am.">${esc(n.text)}</textarea></label>
+        <div class="chips">
+          ${["Closed today. See you tomorrow!", "Closing early today at 6pm.", "Holiday hours this week. Call to confirm.", "Now hiring barbers. Ask in shop!"].map(t => `<button class="chip" data-act="notice" data-v="${esc(t)}">${esc(t)}</button>`).join("")}
+        </div>
+      </div>`;
+    },
+
+    prices() {
+      return `<h1>Prices</h1><p class="sub">Change any price, name or description, add a photo to a card, or add new services. <b>Big card</b> makes one service taller so it stands out; switch it off to make every card the same size.</p>
+      ${C.services.map((s, i) => `<div class="svc">
+        <div class="svc-top">
+          ${field(`services.${i}.name`, "Service", { ph: "e.g. Skin fade" })}
+          <label class="f"><span>Price</span><div class="${isNum(s.price) ? "price-in" : ""}"><input type="text" inputmode="decimal" data-k="services.${i}.price" value="${esc(s.price)}" placeholder="20" aria-label="Price"></div></label>
+        </div>
+        <div class="links" data-links="${i}">${linksFor(s)}</div>
+        ${field(`services.${i}.note`, "Description", { area: true, rows: 2, ph: "Short description" })}
+        ${field(`services.${i}.tag`, "Badge (optional)", { ph: "e.g. Most booked, New, Popular" })}
+        <div class="svc-photo">
+          ${s.photo && s.photo.src ? `<img src="${esc(photoUrl(s.photo))}" alt="">` : `<div class="ph-empty"><svg><use href="#i-photo"/></svg></div>`}
+          <div class="grow">${s.photo && s.photo.src ? (s.photo.type === "video" ? "Card video" : "Card photo") : "No photo or video on this card"}</div>
+          <div class="acts">
+            <button class="btn btn-ghost btn-sm" data-act="addPhoto" data-target="slot:services.${i}.photo">${s.photo && s.photo.src ? "Change" : "Add photo / video"}</button>
+            ${s.photo && s.photo.src ? `<button class="icon-btn danger" data-act="svcPhotoDel" data-i="${i}" aria-label="Remove card photo"><svg><use href="#i-trash"/></svg></button>` : ""}
+          </div>
+        </div>
+        <div class="svc-tools">
+          <label class="switch sm"><input type="checkbox" data-act="feature" data-i="${i}" ${s.featured ? "checked" : ""}><i></i>Big card</label>
+          <div class="move">
+            <button class="icon-btn" data-act="svcUp" data-i="${i}" ${i === 0 ? "disabled" : ""} aria-label="Move up"><svg><use href="#i-up"/></svg></button>
+            <button class="icon-btn" data-act="svcDown" data-i="${i}" ${i === C.services.length - 1 ? "disabled" : ""} aria-label="Move down"><svg><use href="#i-down"/></svg></button>
+            <button class="icon-btn danger" data-act="svcDel" data-i="${i}" aria-label="Delete service"><svg><use href="#i-trash"/></svg></button>
+          </div>
+        </div>
+      </div>`).join("")}
+      <button class="btn btn-ghost btn-block" data-act="svcAdd"><svg><use href="#i-plus"/></svg>Add a service</button>
+      <div class="card" style="margin-top:14px">
+        <h2>Line under the prices</h2>
+        ${T("pricesNote", "", { ph: "Prices may change. Call {phone} for current pricing." })}
+        <p class="hint" style="margin-top:8px"><code>{phone}</code> fills in your phone number automatically.</p>
+      </div>`;
+    },
+
+    photos() {
+      const grid = key => `<div class="photos">
+        <button class="add-photo" data-act="addPhoto" data-target="list:${key}"><svg><use href="#i-plus"/></svg>Add photos<br>or videos<br><small style="font-weight:600">from camera or gallery</small></button>
+        ${C[key].map((p, i) => photoTile(key, p, i, C[key].length)).join("")}</div>`;
+      return `<h1>Photos</h1><p class="sub">Every photo and video on your site. Add, remove, reorder. The first one shows first. Videos play silently on a loop, so keep them short (under 40 MB).</p>
+      <div class="card"><h2>Logo</h2><p class="hint">Top-left of every page and in the footer. A square PNG with a see-through background looks best.</p>${logoTile()}</div>
+      <div class="card"><h2>Main photo</h2><p class="hint">The big photo at the very top of your website.</p>${slotTile("heroPhoto", "Change (photo or video)")}</div>
+      <div class="card"><h2>Haircut photos <small>${C.cuts.length}</small></h2><p class="hint">Your best cuts, shown in “The Work” slider.</p>${grid("cuts")}</div>
+      <div class="card"><h2>Shop photos <small>${C.gallery.length}</small></h2><p class="hint">Inside the shop. The first one shows biggest.</p>${grid("gallery")}</div>
+      <div class="card"><h2>Storefront photo</h2><p class="hint">Shown with your address and directions.</p>${slotTile("images.storefront", "Change (photo or video)")}</div>
+      <div class="card"><h2>Bottom banner photo</h2><p class="hint">Behind “Look sharp today.” at the bottom.</p>${slotTile("images.band", "Change (photo or video)")}</div>
+      <p class="hint" style="text-align:center;margin-top:4px">Price card photos are in the <b>Prices</b> tab.</p>`;
+    },
+
+    text() {
+      const b = "business";
+      return `<h1>Text</h1><p class="sub">Every word on your website, top to bottom. Tap a part to open it.</p>
+      <div class="tip">Put <b>*stars*</b> around words to make them gold, like <code>The *shop.*</code><br>
+        These fill in by themselves: <code>{hours}</code> <code>{prices}</code> <code>{phone}</code> <code>{closing}</code></div>
+      ${group("Logo words", "“Solo · Barber Shop” at the top", `
+        ${T("logoName", "Big word", { ph: "Solo" })}${T("logoTag", "Small line under it", { ph: "Barber Shop" })}
+        <p class="hint" style="margin-top:8px">Leave both empty if your logo picture already has the name in it. Change the logo picture in <b>Photos</b>.</p>`)}
+      ${group("Top of the page", "Headline, intro, button", `
+        <div class="two">${T("heroLine1a", "Headline line 1")}${T("heroLine1b", "Red word")}</div>
+        <div class="two">${T("heroLine2a", "Headline line 2")}${T("heroLine2b", "Outlined word")}</div>
+        ${field("intro", "Intro text", { area: true, rows: 3 })}
+        ${T("bookButton", "Booking button text")}`, true)}
+      ${group("3 boxes under the photo", "e.g. “$20 Haircuts”", `
+        <p class="hint">Pick what each box shows. Linked boxes change by themselves when you change a price or your hours.</p>
+        ${C.facts.map((f, i) => factEditor(f, i)).join("")}`)}
+      ${group("Scrolling red strip", "The moving words", `${T("marquee", "Words, separated by commas", { area: true, rows: 3 })}`)}
+      ${group("Prices section", "", `${T("servicesEyebrow", "Small label")}${T("servicesTitle", "Title")}${T("servicesLede", "Text", { area: true })}${T("pricesNote", "Line under the prices")}`)}
+      ${group("Haircut photos section", "", `${T("cutsEyebrow", "Small label")}${T("cutsTitle", "Title")}`)}
+      ${group("Shop photos section", "", `${T("shopEyebrow", "Small label")}${T("shopTitle", "Title")}${T("shopLede", "Text", { area: true })}`)}
+      ${group("About section", "Your story + 3 reasons", `
+        ${T("aboutEyebrow", "Small label")}${T("aboutQuote", "Big quote", { area: true, rows: 2 })}
+        ${C.about.map((p, i) => field(`about.${i}`, `Paragraph ${i + 1}`, { area: true, rows: 4 })).join("")}
+        ${[1, 2, 3].map(n => `${T(`perk${n}Title`, `Reason ${n} title`)}${T(`perk${n}Text`, `Reason ${n} text`, { area: true, rows: 2 })}`).join("")}`)}
+      ${group("Reviews section", `${C.reviews.length} reviews`, `
+        ${T("reviewsEyebrow", "Small label")}
+        <div class="two">${field("rating.score", "Google stars", { attrs: 'inputmode="decimal"' })}${field("rating.count", "Number of reviews", { attrs: 'inputmode="numeric"' })}</div>
+        ${C.reviews.map((r, i) => `<div class="rev">
+          <textarea data-k="reviews.${i}.text" rows="2" aria-label="Review">${esc(r.text)}</textarea>
+          <div class="row"><input type="text" data-k="reviews.${i}.name" value="${esc(r.name)}" placeholder="Name" aria-label="Reviewer name">
+          <button class="icon-btn danger" data-act="revDel" data-i="${i}" aria-label="Remove review"><svg><use href="#i-trash"/></svg></button></div>
+        </div>`).join("")}
+        <button class="btn btn-ghost btn-block btn-sm" data-act="revAdd" style="margin-top:12px"><svg><use href="#i-plus"/></svg>Add a review</button>`)}
+      ${group("Booking section", "", `${T("bookEyebrow", "Small label")}${T("bookTitle", "Title")}${T("bookLede", "Text", { area: true })}
+        ${field(`${b}.bookingUrl`, "Online booking link", { type: "url", attrs: 'autocapitalize="off" spellcheck="false"' })}`)}
+      ${group("Hours & location section", "Phone and address", `${T("visitEyebrow", "Small label")}${T("visitTitle", "Title")}
+        ${field(`${b}.phone`, "Phone", { type: "tel" })}${field(`${b}.street`, "Street address")}${field(`${b}.city`, "City, province, postal code")}`)}
+      ${group("Bottom banner", "“Look sharp today.”", `${T("bandTitle", "Big text (new line = line break)", { area: true, rows: 2 })}${T("bandText", "Small text", { area: true, rows: 2 })}`)}
+      ${group("Business name", esc(C.business.name || ""), `${field(`${b}.name`, "Shop name", { ph: "Solo Barber Shop" })}
+        <p class="hint" style="margin-top:8px">Used at the bottom of the page and in Google. The big logo words are in “Logo words” above.</p>`)}
+      ${group("Social media", "Instagram, TikTok, Facebook…", `
+        <p class="hint">Paste the link to your page. Icons show at the bottom of your site. Leave a box empty to hide that icon.</p>
+        ${[["instagram", "Instagram", "https://instagram.com/yourshop"], ["tiktok", "TikTok", "https://tiktok.com/@yourshop"], ["facebook", "Facebook", "https://facebook.com/yourshop"], ["youtube", "YouTube", "https://youtube.com/@yourshop"]]
+          .map(([k, n, ph]) => field(`social.${k}`, n, { type: "url", ph, attrs: 'autocapitalize="off" spellcheck="false"' })).join("")}
+        ${field(`${b}.googleUrl`, "Google Maps / reviews link", { type: "url", attrs: 'autocapitalize="off" spellcheck="false"' })}
+        ${sw("social.showGoogle", C.social.showGoogle !== false, "Show a Google icon too", "sm")}`)}
+      ${group("Google search", "How your site shows up on Google", `
+        <p class="hint">The blue title and the grey text people see on Google. Google can take a few days to update.</p>
+        ${field("seo.title", "Title", { ph: "Solo Barber Shop | Barber in Brandon, MB" })}
+        ${field("seo.description", "Description", { area: true, rows: 3, ph: "Brandon's late-night barber. Fades, beard trims and walk-ins 7 days a week." })}`)}
+      <button class="small-link" data-act="logout">Disconnect this phone</button>`;
+    },
+
+    layout() {
+      const th = C.theme;
+      const swatches = (key, list, cur) => `<div class="swatches">${list.map(([hex, name]) =>
+        `<button class="sw${(cur || "").toLowerCase() === hex ? " on" : ""}" data-act="color" data-key="${key}" data-v="${hex}" style="--c:${hex}" aria-label="${name}" title="${name}"></button>`).join("")}
+        <label class="sw custom${cur && !list.some(([h]) => h === cur.toLowerCase()) ? " on" : ""}" style="--c:${esc(cur || "#888888")}" aria-label="Pick any color"><input type="color" data-color="${key}" value="${esc(cur || list[0][0])}"><span>+</span></label></div>`;
+      return `<h1>Design</h1><p class="sub">Your colors, fonts and the order of everything on your site. Tap Preview to check.</p>
+      <div class="card">
+        <h2>Main color</h2><p class="hint">Buttons, the scrolling strip, badges and the red headline word.</p>
+        ${swatches("accent", ACCENTS, th.accent || ACCENTS[0][0])}
+        <h2 style="margin-top:16px">Highlight color</h2><p class="hint">Small labels, prices and words in <b>*stars*</b>.</p>
+        ${swatches("highlight", HIGHLIGHTS, th.highlight || HIGHLIGHTS[0][0])}
+        <label class="f" style="margin-top:16px"><span>Heading font</span>
+          <select data-theme-font>${HEAD_FONTS.map(([k, n]) => `<option value="${k}" ${(th.font || "anton") === k ? "selected" : ""}>${n}</option>`).join("")}</select></label>
+        <button class="btn btn-ghost btn-block btn-sm" data-act="themeReset" style="margin-top:12px">Back to the original colors &amp; font</button>
+      </div>
+
+      <div class="card">
+        <h2>Your own sections <small>${C.custom.length}</small></h2>
+        <p class="hint">Add anything: a promo, gift cards, “Meet the barbers”, products, a job posting. Each one gets a title, text, a photo or video, and a button.</p>
+        ${C.custom.map((c, i) => `<details class="card sub-card"${i === openCustom ? " open" : ""}><summary><div><span class="ct">${esc((c.title || "New section").replace(/\*/g, ""))}</span><small>${c.photo && c.photo.src ? (c.photo.type === "video" ? "With video" : "With photo") : "No photo"}${c.buttonText ? " · button" : ""}</small></div></summary><div class="body">
+          ${field(`custom.${i}.eyebrow`, "Small label (optional)", { ph: "e.g. This month" })}
+          ${field(`custom.${i}.title`, "Title", { ph: "e.g. Student *Tuesdays*" })}
+          ${field(`custom.${i}.text`, "Text", { area: true, rows: 3, ph: "e.g. $15 cuts every Tuesday with a student card." })}
+          <div class="svc-photo">
+            ${c.photo && c.photo.src ? `<img src="${esc(photoUrl(c.photo))}" alt="">` : `<div class="ph-empty"><svg><use href="#i-photo"/></svg></div>`}
+            <div class="grow">${c.photo && c.photo.src ? (c.photo.type === "video" ? "Video" : "Photo") : "No photo or video"}</div>
+            <div class="acts">
+              <button class="btn btn-ghost btn-sm" data-act="addPhoto" data-target="slot:custom.${i}.photo">${c.photo && c.photo.src ? "Change" : "Add"}</button>
+              ${c.photo && c.photo.src ? `<button class="icon-btn danger" data-act="customPhotoDel" data-i="${i}" aria-label="Remove photo"><svg><use href="#i-trash"/></svg></button>` : ""}
+            </div>
+          </div>
+          <div class="two">${field(`custom.${i}.buttonText`, "Button text (optional)", { ph: "e.g. Book now" })}${field(`custom.${i}.buttonUrl`, "Button link", { type: "url", ph: "https://…", attrs: 'autocapitalize="off" spellcheck="false"' })}</div>
+          <button class="btn btn-ghost btn-sm danger-text" data-act="customDel" data-i="${i}" style="margin-top:10px"><svg><use href="#i-trash"/></svg>Delete this section</button>
+        </div></details>`).join("")}
+        <button class="btn btn-red btn-block btn-sm" data-act="customAdd" style="margin-top:10px"><svg><use href="#i-plus"/></svg>Add a section</button>
+      </div>
+
+      <div class="card">
+        <h2>Order of sections</h2><p class="hint">Move sections up or down. Switch one off to hide it.</p>
+        <div class="lay fixed"><span class="num">★</span><div class="name">Top photo &amp; headline<small>Always first</small></div></div>
+        ${C.layout.map((l, i) => `<div class="lay${l.show ? "" : " off"}">
+          <span class="num">${i + 1}</span>
+          <div class="name">${esc(layName(l)[0])}<small>${esc(layName(l)[1])}</small></div>
+          <button class="icon-btn" data-act="layUp" data-i="${i}" ${i === 0 ? "disabled" : ""} aria-label="Move up"><svg><use href="#i-up"/></svg></button>
+          <button class="icon-btn" data-act="layDown" data-i="${i}" ${i === C.layout.length - 1 ? "disabled" : ""} aria-label="Move down"><svg><use href="#i-down"/></svg></button>
+          <label class="switch sm" aria-label="Show ${esc(layName(l)[0])}"><input type="checkbox" data-k="layout.${i}.show" ${l.show ? "checked" : ""}><i></i></label>
+        </div>`).join("")}
+        <button class="btn btn-ghost btn-block btn-sm" data-act="layReset" style="margin-top:8px">Reset to the original order</button>
+      </div>`;
+    }
+  };
+
+  // in split view the editor scrolls inside <main>; otherwise the page scrolls
+  const scroller = () => document.body.classList.contains("split") ? $("main") : null;
+  const getY = () => { const s = scroller(); return s ? s.scrollTop : scrollY; };
+  const setY = y => { const s = scroller(); if (s) s.scrollTop = y; else scrollTo(0, y); };
+  const render = () => {
+    const y = getY();
+    const open = [...document.querySelectorAll("details.card")].map(d => d.open);
+    $("main").innerHTML = `<div class="pane">${views[tab]()}</div>`;
+    if (open.length) document.querySelectorAll("details.card").forEach((d, i) => { if (open[i] !== undefined) d.open = open[i]; });
+    document.querySelectorAll(".tab").forEach(t => t.classList.toggle("on", t.dataset.tab === tab));
+    setY(y);
+  };
+
+  // ================= events =================
+  document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => {
+    if (tab === t.dataset.tab) return;
+    tab = t.dataset.tab; localStorage.setItem(LS.tab, tab);
+    document.querySelectorAll(".tab").forEach(x => x.classList.toggle("on", x === t));
+    if (!C) return;   // still loading: the tab opens once the content arrives
+    if (isSplit() && JUMP[tab]) pushPreview(JUMP[tab]);
+    $("main").innerHTML = `<div class="pane">${views[tab]()}</div>`;
+    document.querySelectorAll(".tab").forEach(x => x.classList.toggle("on", x === t));
+    setY(0);
+  }));
+
+  $("main").addEventListener("input", e => {
+    const el = e.target, k = el.dataset.k;
+    if (el.dataset.fact) { setFactType(+el.dataset.fact, el.value); render(); touch(); if (isSplit()) pushPreview("facts"); return; }
+    if (el.dataset.color) {   // any color from the picker; no re-render so the picker stays open
+      C.theme[el.dataset.color] = el.value.toLowerCase();
+      const row = el.closest(".swatches");
+      row.querySelectorAll(".sw").forEach(s => s.classList.remove("on"));
+      el.parentElement.classList.add("on"); el.parentElement.style.setProperty("--c", el.value);
+      touch(); return;
+    }
+    if (el.hasAttribute("data-theme-font")) { if (el.value === "anton") delete C.theme.font; else C.theme.font = el.value; touch(); return; }
+    if (!k) return;
+    if (k === "notice.text") {   // typing a notice switches it on; clearing it switches it off
+      const was = String(C.notice.text || "").trim(), now = el.value.trim();
+      if ((!was && now) || !now) { C.notice.show = !!now; const s = document.querySelector('[data-k="notice.show"]'); if (s) s.checked = !!now; }
+    }
+    setPath(k, el.type === "checkbox" ? el.checked : el.value);
+    if (/^hours\.\d+\.closed$/.test(k)) el.closest(".day").classList.toggle("closed", el.checked);
+    if (/^services\.\d+\.price$/.test(k)) {
+      el.parentElement.className = isNum(el.value) ? "price-in" : "";
+      document.querySelectorAll("[data-links]").forEach(box => { box.innerHTML = linksFor(C.services[+box.dataset.links]); });
+    }
+    if (/^layout\.\d+\.show$/.test(k)) el.closest(".lay").classList.toggle("off", !el.checked);
+    if (/^custom\.\d+\.title$/.test(k)) {   // keep the section's name in the list and the order card in step while he types
+      const c = C.custom[+k.split(".")[1]], name = (el.value || "New section").replace(/\*/g, "");
+      const ct = el.closest(".sub-card").querySelector(".ct"); if (ct) ct.textContent = name;
+      const li = C.layout.findIndex(l => l.id === c.id), row = document.querySelectorAll(".lay:not(.fixed) .name")[li];
+      if (row) row.firstChild.textContent = name;
+    }
+    touch();
+  });
+
+  $("main").addEventListener("click", e => {
+    const b = e.target.closest("[data-act]");
+    if (!b) return;
+    const i = +b.dataset.i, act = b.dataset.act;
+    const move = (arr, from, to) => { const [x] = arr.splice(from, 1); arr.splice(to, 0, x); };
+    switch (act) {
+      case "notice": C.notice.text = b.dataset.v; C.notice.show = true; break;
+      case "copyMon": C.hours.forEach(h => { h.open = C.hours[0].open; h.close = C.hours[0].close; h.closed = C.hours[0].closed; }); toast("Monday's hours copied to every day"); break;
+      case "feature": { const on = !C.services[i].featured; C.services.forEach((s, k) => s.featured = on && k === i); break; }  // one big card at most, or none
+      case "svcUp": move(C.services, i, i - 1); break;
+      case "svcDown": move(C.services, i, i + 1); break;
+      case "svcDel":
+        if (!confirm(`Remove “${C.services[i].name || "this service"}”?`)) return;
+        // a top box linked to this service keeps its last words instead of going blank
+        C.facts.forEach((f, k) => { if (f && f.link === C.services[i].id) setFactType(k, "custom"); });
+        forgetPhoto(C.services[i].photo); C.services.splice(i, 1); break;
+      case "toBox": C.facts[0] = { link: b.dataset.id }; toast("Box 1 at the top now shows this price"); if (isSplit()) { render(); touch(); pushPreview("facts"); return; } break;
+      case "svcAdd": C.services.push({ id: newId(), name: "", price: "", note: "", featured: false, tag: "" }); break;
+      case "logoDel": forgetPhoto(C.images.logo); delete C.images.logo; break;
+      case "color": C.theme[b.dataset.key] = b.dataset.v; break;
+      case "themeReset": C.theme = {}; toast("Original colors and font are back"); break;
+      case "customAdd": {
+        const id = "c-" + Date.now().toString(36);
+        C.custom.push({ id, eyebrow: "", title: "", text: "", buttonText: "", buttonUrl: "" });
+        const bandAt = C.layout.findIndex(l => l.id === "band");
+        C.layout.splice(bandAt < 0 ? C.layout.length : bandAt, 0, { id, show: true });  // goes just above the bottom banner
+        openCustom = C.custom.length - 1;
+        render(); touch(); openCustom = -1;
+        const last = [...$("main").querySelectorAll(".sub-card")].pop();
+        if (last) { last.scrollIntoView({ behavior: "smooth", block: "start" }); last.querySelector(`[data-k="custom.${C.custom.length - 1}.title"]`).focus({ preventScroll: true }); }
+        if (isSplit()) pushPreview(id);
+        return;
+      }
+      case "customDel": {
+        const c = C.custom[i];
+        if (!confirm(`Delete the section “${(c.title || "New section").replace(/\*/g, "")}”?`)) return;
+        forgetPhoto(c.photo); C.custom.splice(i, 1); C.layout = C.layout.filter(l => l.id !== c.id); break;
+      }
+      case "customPhotoDel": forgetPhoto(C.custom[i].photo); delete C.custom[i].photo; break;
+      case "svcPhotoDel": forgetPhoto(C.services[i].photo); delete C.services[i].photo; break;
+      case "addPhoto":
+        addTarget = b.dataset.target;
+        $("fileIn").multiple = addTarget.startsWith("list:");
+        $("fileIn").accept = addTarget === "slot:images.logo" ? "image/*" : "image/*,video/*";
+        $("fileIn").click(); return;
+      case "phLeft": move(C[b.dataset.key], i, i - 1); break;
+      case "phRight": move(C[b.dataset.key], i, i + 1); break;
+      case "phDel": if (!confirm("Remove this photo from your website?")) return; forgetPhoto(C[b.dataset.key][i]); C[b.dataset.key].splice(i, 1); break;
+      case "revDel": C.reviews.splice(i, 1); break;
+      case "revAdd": C.reviews.push({ text: "", name: "" }); break;
+      case "layUp": move(C.layout, i, i - 1); break;
+      case "layDown": move(C.layout, i, i + 1); break;
+      case "layReset": {
+        const ids = [...DEFAULT_LAYOUT]; ids.splice(ids.indexOf("band"), 0, ...C.custom.map(c => c.id));  // his own sections stay, above the banner
+        C.layout = ids.map(id => ({ id, show: true })); toast("Order reset"); break;
+      }
+      case "logout":
+        if (!confirm("Disconnect Solo Editor on this phone? You'll need the access key to connect again.")) return;
+        localStorage.removeItem(LS.token); localStorage.removeItem(LS.draft); location.reload(); return;
+      default: return;
+    }
+    render(); touch();
+    if (act === "svcAdd") { const svcs = $("main").querySelectorAll(".svc"); const last = svcs[svcs.length - 1]; last.scrollIntoView({ behavior: "smooth", block: "center" }); last.querySelector("input").focus({ preventScroll: true }); }
+  });
+
+  // ================= publish =================
+  const validate = () => {
+    for (const h of C.hours) if (!h.closed && (!h.open || !h.close)) return `Set both times for ${h.day}, or mark it Closed.`;
+    if (C.services.some(s => !String(s.name).trim())) return "Every service needs a name (or remove the empty one).";
+    if (C.notice.show && !C.notice.text.trim()) return "Type a notice message, or turn the notice off.";
+    const badLink = u => u && !/^https?:\/\/\S+\.\S+/i.test(u.trim());
+    for (const c of C.custom) if (c.buttonText && badLink(c.buttonUrl || "x")) return `The button in “${(c.title || "your section").replace(/\*/g, "")}” needs a link starting with https://`;
+    for (const [k, n] of [["instagram", "Instagram"], ["tiktok", "TikTok"], ["facebook", "Facebook"], ["youtube", "YouTube"]]) if (badLink(C.social[k])) return `Your ${n} link should start with https://`;
+    if (badLink(C.business.bookingUrl)) return "Your booking link should start with https://";
+    return "";
+  };
+  async function publish() {
+    const problem = validate();
+    if (problem) { toast(problem, true); return; }
+    C.services.forEach(s => { s.name = String(s.name).trim(); s.price = String(s.price).trim().replace(/^\$/, ""); });
+    C.reviews = C.reviews.filter(r => r.text.trim());
+    const text = JSON.stringify(C, null, 2) + "\n";
+    overlay(`<div class="spin"></div><h3>Publishing</h3><p>Sending your changes to your website…</p>`);
+    try {
+      await publishRemote(text);
+      base = JSON.stringify(C); uploads.clear(); removals.clear();
+      localStorage.removeItem(LS.draft); saveDraft(); render();
+      overlay(`<div class="tick"><svg><use href="#i-check"/></svg></div><h3>Published!</h3>
+        <p>${DEMO ? "Demo mode: nothing was actually changed." : "Your website will show the changes in a minute or two."}</p>
+        <a class="btn btn-red btn-block" href="../" target="_blank" rel="noopener">View my website</a>
+        <button class="btn btn-ghost btn-block" data-close style="margin-top:10px">Done</button>`);
+    } catch (e) {
+      overlay(`<h3>Not published</h3><p>${esc(friendly(e))}</p><p style="margin-top:8px">Your changes are still saved on this phone.</p>
+        <button class="btn btn-red btn-block" data-close>OK</button>`);
+      if (e.status === 401) localStorage.removeItem(LS.token);
+    }
+  }
+  $("publishBtn").addEventListener("click", publish);
+
+  // throw away everything not published yet and go back to the live website's content
+  $("undoBtn").addEventListener("click", () => {
+    if (!confirm("Undo all changes you haven't published? Your live website stays as it is.")) return;
+    C = normalize(JSON.parse(base));
+    for (const [, u] of uploads) if (u.url && u.url.startsWith("blob:")) URL.revokeObjectURL(u.url);
+    uploads.clear(); removals.clear();
+    localStorage.removeItem(LS.draft);
+    render(); touch(); toast("Changes undone. This is your live website again.");
+  });
+
+  // quick guide
+  $("helpBtn").addEventListener("click", () => overlay(`<div class="help"><h3>How Solo Editor works</h3>
+    <ol>
+      <li><b>Hours</b>: opening times and a red notice at the top (holidays, closing early).</li>
+      <li><b>Prices</b>: services, prices, a photo or video on a card. Switch <b>Big card</b> on for one service to make it stand out, or off for none.</li>
+      <li><b>Photos</b>: your logo, every photo and video. Videos play silently on a loop.</li>
+      <li><b>Text</b>: every word, the 3 boxes at the top, social media links, and how you show up on Google.</li>
+      <li><b>Design</b>: colors, heading font, your own new sections (promos, gift cards, products), and the order of everything.</li>
+      <li>Tap <b>Preview</b> to see your changes while you edit. Drag the bar to make it bigger or smaller.</li>
+      <li>Nothing goes live until you tap <b>Publish</b>. Changed your mind? Tap <b>Undo</b>.</li>
+      <li>Your changes are saved on this phone, even if you close the app.</li>
+    </ol>
+    <button class="btn btn-red btn-block" data-close>Got it</button></div>`));
+  $("overlay").addEventListener("click", e => { if (e.target === $("overlay") && $("overlayBox").querySelector(".help")) closeOverlay(); });
+  addEventListener("beforeunload", e => { if (uploads.size) { e.preventDefault(); e.returnValue = ""; } });
+
+  // ================= start =================
+  async function openApp() {
+    $("setup").hidden = true; $("app").hidden = false;
+    try {
+      const remote = normalize(await loadRemote());
+      base = JSON.stringify(remote);
+      C = clone(remote);
+      const d = JSON.parse(localStorage.getItem(LS.draft) || "null");
+      if (d && d.C) {
+        // bring back unpublished edits; photos that were never uploaded can't come back
+        const lost = new Set(d.pending || []);
+        const keep = p => p && !lost.has(p.src);
+        C = normalize(d.C);
+        C.cuts = C.cuts.filter(keep); C.gallery = C.gallery.filter(keep);
+        if (C.heroPhoto && lost.has(C.heroPhoto.src)) C.heroPhoto = remote.heroPhoto;
+        for (const k of Object.keys(C.images)) if (lost.has(C.images[k].src)) C.images[k] = remote.images[k];
+        C.services.forEach(s => { if (s.photo && lost.has(s.photo.src)) delete s.photo; });
+        C.custom.forEach(s => { if (s.photo && lost.has(s.photo.src)) delete s.photo; });
+        (d.removals || []).forEach(p => removals.add(p));
+        if (changed().length) toast("Welcome back. Your unpublished changes are still here." + (lost.size ? " New photos need adding again." : ""));
+      }
+      render(); saveDraft();
+    } catch (e) {
+      $("main").innerHTML = `<div class="card" style="margin-top:20px"><h2>Couldn't load your website</h2><p class="hint">${esc(friendly(e))}</p>
+        <button class="btn btn-red btn-block" onclick="location.reload()" style="margin-top:16px">Try again</button>
+        <button class="small-link" id="reconnect">Reconnect with a new key</button></div>`;
+      $("reconnect").onclick = () => { localStorage.removeItem(LS.token); location.reload(); };
+    }
+  }
+
+  function showSetup() {
+    $("app").hidden = true; $("setup").hidden = false;
+    $("ownerIn").value = cfg.owner; $("repoIn").value = cfg.repo; $("branchIn").value = cfg.branch || "main";
+    if (!cfg.owner || !cfg.repo) $("adv").open = true;
+  }
+
+  $("connectBtn").addEventListener("click", async () => {
+    const err = $("setupErr"); err.hidden = true;
+    token = $("tokenIn").value.trim();
+    cfg = { owner: $("ownerIn").value.trim(), repo: $("repoIn").value.trim(), branch: $("branchIn").value.trim() || "main" };
+    if (!token || !cfg.owner || !cfg.repo) { err.textContent = "Fill in the access key and website details."; err.hidden = false; return; }
+    $("connectBtn").textContent = "Connecting…"; $("connectBtn").disabled = true;
+    try {
+      const repo = await gh("");
+      if (repo.permissions && !repo.permissions.push) throw Object.assign(new Error(""), { status: 403 });
+      localStorage.setItem(LS.token, token); localStorage.setItem(LS.repo, JSON.stringify(cfg));
+      openApp();
+    } catch (e) {
+      err.textContent = friendly(e); err.hidden = false;
+    } finally { $("connectBtn").textContent = "Connect"; $("connectBtn").disabled = false; }
+  });
+
+  (async () => {
+    try { cfg = Object.assign(cfg, await (await fetch("config.json", { cache: "no-store" })).json()); } catch {}
+    try { Object.assign(cfg, JSON.parse(localStorage.getItem(LS.repo) || "{}")); } catch {}
+    token = localStorage.getItem(LS.token) || "";
+    if (DEMO || token) openApp(); else showSetup();
+  })();
+})();
+</script>
+</body>
+</html>

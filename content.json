@@ -1,0 +1,108 @@
+{
+  "business": {
+    "name": "Solo Barber Shop",
+    "phone": "204-596-8009",
+    "street": "314 10th St",
+    "city": "Brandon, MB R7A 4G1",
+    "bookingUrl": "https://calendly.com/solobarbershop1/haircut",
+    "googleUrl": "https://www.google.com/maps?cid=3135984459225961571"
+  },
+  "notice": {
+    "show": false,
+    "text": ""
+  },
+  "intro": "Brandon's late-night barber. Fresh fades, clean line-ups and sharp beards, 7 days a week. Walk in or book in 30 seconds.",
+  "hours": [
+    { "day": "Monday",    "open": "09:30", "close": "21:30", "closed": false },
+    { "day": "Tuesday",   "open": "09:30", "close": "21:30", "closed": false },
+    { "day": "Wednesday", "open": "09:30", "close": "21:30", "closed": false },
+    { "day": "Thursday",  "open": "09:30", "close": "21:30", "closed": false },
+    { "day": "Friday",    "open": "09:30", "close": "21:30", "closed": false },
+    { "day": "Saturday",  "open": "09:30", "close": "21:30", "closed": false },
+    { "day": "Sunday",    "open": "09:30", "close": "21:30", "closed": false }
+  ],
+  "services": [
+    { "id": "haircut", "name": "Haircut", "price": "20", "note": "Fades, tapers, scissor cuts and classic styles, finished with a clean line-up.", "featured": true, "tag": "Most booked",
+      "photo": { "src": "img/chairs.jpg", "small": "img/w640/chairs.jpg", "mid": "img/w1080/chairs.jpg" } },
+    { "id": "beard-trim", "name": "Beard Trim", "price": "10", "note": "Shaped, lined and balanced to your face.", "featured": false, "tag": "" },
+    { "id": "hair-colouring", "name": "Hair Colouring", "price": "Ask us", "note": "Colour and touch-ups. Price depends on the look.", "featured": false, "tag": "" },
+    { "id": "styling", "name": "Styling", "price": "Ask us", "note": "For a special event or a brand-new look.", "featured": false, "tag": "" },
+    { "id": "walk-ins", "name": "Walk-Ins", "price": "Always", "note": "No appointment needed, 7 days a week.", "featured": false, "tag": "" }
+  ],
+  "heroPhoto": { "src": "img/interior.jpg", "small": "img/w640/interior.jpg", "mid": "img/w1080/interior.jpg", "caption": "Inside Solo Barber Shop" },
+  "images": {
+    "storefront": { "src": "img/storefront.jpg", "small": "img/w640/storefront.jpg", "mid": "img/w1080/storefront.jpg" },
+    "band": { "src": "img/capes.jpg", "small": "img/w640/capes.jpg", "mid": "img/w1080/capes.jpg" }
+  },
+  "cuts": [
+    { "src": "img/cut-kids.jpg", "small": "img/w640/cut-kids.jpg", "caption": "Kids fade + part" },
+    { "src": "img/cut-design.jpg", "small": "img/w640/cut-design.jpg", "caption": "Fade + design" }
+  ],
+  "gallery": [
+    { "src": "img/interior.jpg", "small": "img/w640/interior.jpg", "mid": "img/w1080/interior.jpg", "caption": "Main floor" },
+    { "src": "img/chairs.jpg", "small": "img/w640/chairs.jpg", "mid": "img/w1080/chairs.jpg", "caption": "The chairs" },
+    { "src": "img/capes.jpg", "small": "img/w640/capes.jpg", "mid": "img/w1080/capes.jpg", "caption": "Black & gold" }
+  ],
+  "rating": { "score": "4.4", "count": "131" },
+  "reviews": [
+    { "text": "Great price, great service, walk in, no appointment required, no waiting.", "name": "Google review" },
+    { "text": "Absolutely one of the best barbers I've ever had!", "name": "Arshdeep S." },
+    { "text": "Took his time but absolutely loved the haircut. Truly a professional barber!", "name": "B. D." }
+  ],
+  "about": [
+    "At Solo Barber Shop we create flattering, modern looks built for everyday life. Want something fashion-forward, something timeless, or a fresh cut for a special event? We've got you.",
+    "We believe you are your best accessory. That's why we do it all under one roof: haircuts, beard trims, styling and hair colouring."
+  ],
+  "texts": {
+    "logoName": "Solo",
+    "logoTag": "Barber Shop",
+    "heroLine1a": "Sharp",
+    "heroLine1b": "Fades.",
+    "heroLine2a": "Clean",
+    "heroLine2b": "Cuts.",
+    "bookButton": "Book your cut",
+    "marquee": "Skin fades, Tapers, Beard trims, Line-ups, Designs, Kids cuts, Hair colouring, Walk-ins welcome",
+    "servicesEyebrow": "The menu",
+    "servicesTitle": "Simple prices. *Serious* cuts.",
+    "servicesLede": "No upsells, no surprises. Pick your service, sit back, and walk out looking right.",
+    "pricesNote": "Prices may change. Call {phone} for current pricing.",
+    "cutsEyebrow": "Fresh from the chair",
+    "cutsTitle": "The *work.*",
+    "shopEyebrow": "Step inside",
+    "shopTitle": "The *shop.*",
+    "shopLede": "Bright ring lights, a hexagon-lit ceiling, a massage chair while you wait, and a big-screen TV. Built to make every cut feel like an event.",
+    "aboutEyebrow": "About Solo",
+    "aboutQuote": "“Our goal is to make you *shine like a star.*”",
+    "perk1Title": "Open late, every day",
+    "perk1Text": "{hours}. Fits around work, school and weekends.",
+    "perk2Title": "Walk in or book",
+    "perk2Text": "Drop by anytime, or reserve your spot online and skip the wait.",
+    "perk3Title": "Fair, honest prices",
+    "perk3Text": "{prices}. Quality that doesn't cost a fortune.",
+    "reviewsEyebrow": "What clients say",
+    "bookEyebrow": "Book online",
+    "bookTitle": "Pick a time. *Skip* the wait.",
+    "bookLede": "Choose a day and time that works for you. You'll get a confirmation by email right away.",
+    "visitEyebrow": "Visit us",
+    "visitTitle": "Find the *chair.*",
+    "bandTitle": "Look sharp\ntoday.",
+    "bandText": "{closing}. Walk in or grab a time online."
+  },
+  "facts": [
+    { "link": "haircut" },
+    { "value": "{days}", "label": "{daysLabel}" },
+    { "value": "{latest}", "label": "Open late" }
+  ],
+  "layout": [
+    { "id": "facts", "show": true },
+    { "id": "marquee", "show": true },
+    { "id": "services", "show": true },
+    { "id": "cuts", "show": true },
+    { "id": "shop", "show": true },
+    { "id": "about", "show": true },
+    { "id": "reviews", "show": true },
+    { "id": "book", "show": true },
+    { "id": "visit", "show": true },
+    { "id": "band", "show": true }
+  ]
+}
