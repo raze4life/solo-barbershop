@@ -8,8 +8,8 @@
     "googleUrl": "https://www.google.com/maps?cid=3135984459225961571"
   },
   "notice": {
-    "show": true,
-    "text": "raze"
+    "show": false,
+    "text": ""
   },
   "intro": "Brandon's late-night barber. Fresh fades, clean line-ups and sharp beards, 7 days a week. Walk in or book in 30 seconds.",
   "hours": [
