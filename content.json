@@ -60,7 +60,7 @@
     {
       "id": "haircut",
       "name": "Haircut",
-      "price": "20",
+      "price": "25",
       "note": "Fades, tapers, scissor cuts and classic styles, finished with a clean line-up.",
       "featured": true,
       "tag": "Most booked",
@@ -73,7 +73,7 @@
     {
       "id": "beard-trim",
       "name": "Beard Trim",
-      "price": "10",
+      "price": "15",
       "note": "Shaped, lined and balanced to your face.",
       "featured": false,
       "tag": ""
