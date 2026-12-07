@@ -126,11 +126,6 @@
       "src": "img/cut-kids.jpg",
       "small": "img/w640/cut-kids.jpg",
       "caption": "Kids fade + part"
-    },
-    {
-      "src": "img/cut-design.jpg",
-      "small": "img/w640/cut-design.jpg",
-      "caption": "Fade + design"
     }
   ],
   "gallery": [
@@ -265,7 +260,9 @@
       "show": true
     }
   ],
-  "theme": {},
+  "theme": {
+    "accent": "#d3262e"
+  },
   "social": {},
   "seo": {},
   "custom": []
